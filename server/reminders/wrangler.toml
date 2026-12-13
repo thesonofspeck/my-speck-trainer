@@ -1,0 +1,24 @@
+name = "speck-reminders"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Every 15 minutes: check who's due a reminder.
+[triggers]
+crons = ["*/15 * * * *"]
+
+# Create it with:  npx wrangler kv namespace create REMINDERS
+# then paste the id it prints here.
+[[kv_namespaces]]
+binding = "REMINDERS"
+id = "PASTE_KV_NAMESPACE_ID_HERE"
+
+[vars]
+# From `node gen-vapid.mjs`. The public key is safe to commit.
+VAPID_PUBLIC_KEY = "PASTE_PUBLIC_KEY_HERE"
+# Who push services contact about abuse: a mailto: or https: URL you control.
+VAPID_SUBJECT = "mailto:you@example.com"
+# The app's origin, so only it can call the worker.
+ALLOWED_ORIGIN = "https://thesonofspeck.github.io"
+
+# The private key is a secret, never committed:
+#   npx wrangler secret put VAPID_PRIVATE_KEY

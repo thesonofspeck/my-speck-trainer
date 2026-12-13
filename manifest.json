@@ -1,7 +1,7 @@
 {
   "name": "MySpeckTrainer",
   "short_name": "SpeckTrainer",
-  "description": "Push / Legs / Pull strength + treadmill tracker — 12-week cycles, dumbbells and cables only",
+  "description": "30-minute home kettlebell + cardio tracker — 4 strength, 2 cardio, walks",
   "start_url": "/my-speck-trainer/",
   "scope": "/my-speck-trainer/",
   "display": "standalone",
