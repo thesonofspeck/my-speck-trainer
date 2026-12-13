@@ -49,7 +49,7 @@ const MOVES = (() => {
   function limb(root, p, n, kind) {
     const isArm = kind==='arm';
     const a = isArm ? L.ua : L.th, b = isArm ? L.fa : L.sh;
-    const s = p['ls'+n] ?? 1;
+    const s = isArm ? (p['ls'+n] ?? 1) : 1; // foreshortening is for arms only
     const tgt = p[(isArm?'w':'f')+n];
     if(tgt) return ik(root, tgt, a*s, b*s, p[(isArm?'e':'k')+n] ?? (isArm ? -1 : 1));
     const j = add(root, dir(p[(isArm?'ua':'th')+n], a*s));
@@ -201,7 +201,7 @@ const MOVES = (() => {
     { ua1:0, fa1:0, ls1:1 }),
     ms:[800, 1000], hold:[700, 500],
     cl:[{ t:'path', from:0, to:1, txt:'press up over the shoulder', dx:10, dy:-8, in:14 },
-        { t:'ang', f:0, j:'el1', a:'sh', b:'hand1', txt:'elbow rests on the mat', at:[150,128], anchor:'middle' }] };
+        { t:'ang', f:0, j:'el1', a:'sh', b:'hand1', txt:'elbow rests on the mat', at:[48,122], anchor:'middle' }] };
   A.floor_triceps = { kb:'top', frames: chain(
     P(LIE, { hip:[120,143], ua1:350, fa1:255, ua2:350, fa2:255, f1:[154,146], f2:[154,146] }),
     { fa1:350, fa2:350 }),

@@ -319,18 +319,19 @@
   "press": {
    "name": "Upper · Press",
    "short": "Press",
-   "muscles": "Chest · Shoulders · Back · Arms",
+   "muscles": "Chest · Shoulders · Triceps · Core",
    "tone": "sky",
    "exercises": [
     {
      "slot": "pr_floor",
      "pair": "A",
+     "anchor": true,
      "variants": [
       {
        "id": "kb_floor_press",
        "name": "Single-Arm Floor Press",
        "equip": "KB",
-       "cue": "On your back on the mat, knees bent. Lower until the upper arm rests on the mat, elbow about 45° from your side, then press straight up over the shoulder.",
+       "cue": "On your back on the mat, knees bent, feet flat and hip-width. Lower until the upper arm rests on the mat, elbow about 45° from your side, then press straight up over the shoulder. Both knees stay pointing at the ceiling; if one drops out, you're twisting, so go lighter.",
        "perSide": true,
        "alt": {
         "id": "bw_knee_pushup",
@@ -339,53 +340,55 @@
         "cue": "Straight line knees to head, chest to the mat."
        }
       }
-     ],
-     "anchor": true
+     ]
     },
     {
-     "slot": "pr_row",
+     "slot": "pr_core",
      "pair": "A",
      "variants": [
       {
-       "id": "kb_row_knee",
-       "name": "Single-Arm Row (hand on knee)",
-       "equip": "KB",
-       "cue": "Staggered stance, free hand braced on the front knee (or a waist-high shelf). Flat back, hinge about 45°. Pull the bell to your hip pocket, pause, lower slow. No twisting.",
+       "id": "dead_bug",
+       "name": "Dead Bug",
+       "equip": "BW",
        "perSide": true,
+       "cue": "On your back, arms up, knees over hips. Reach one arm back and the opposite leg long, low back pressed into the mat the whole time. Slow, breathe out as you reach.",
+       "reps": "6-8",
        "alt": {
-        "id": "kb_row_3pt",
-        "name": "Three-Point Row (on the mat)",
-        "equip": "KB",
-        "cue": "Both knees and one hand on the mat — fully supported. Row to the hip.",
-        "perSide": true
+        "id": "bird_dog",
+        "name": "Bird Dog",
+        "equip": "BW",
+        "perSide": true,
+        "cue": "On all fours on the mat. Reach one arm forward and the opposite leg back until both are level with your body, pause 2s. Hips stay square; no arching."
        }
       },
       {
-       "id": "kb_row_3pt",
-       "name": "Three-Point Row (on the mat)",
-       "equip": "KB",
-       "cue": "Both knees and your free hand on the mat, back flat like a table. Row the bell from under your shoulder to your hip. The most back-friendly row there is.",
+       "id": "dead_bug",
+       "name": "Dead Bug",
+       "equip": "BW",
        "perSide": true,
+       "cue": "On your back, arms up, knees over hips. Reach one arm back and the opposite leg long, low back pressed into the mat the whole time. Slow, breathe out as you reach.",
+       "reps": "8-10",
        "alt": {
-        "id": "kb_row_knee",
-        "name": "Single-Arm Row (hand on knee)",
-        "equip": "KB",
-        "cue": "Hand on the front knee, flat back.",
-        "perSide": true
+        "id": "bird_dog",
+        "name": "Bird Dog",
+        "equip": "BW",
+        "perSide": true,
+        "cue": "On all fours on the mat. Reach one arm forward and the opposite leg back until both are level with your body, pause 2s. Hips stay square; no arching."
        }
       },
       {
-       "id": "kb_row_knee",
-       "name": "Single-Arm Row (hand on knee)",
-       "equip": "KB",
-       "cue": "Heavier bell, same flat back. If your torso starts to twist, it's too heavy.",
+       "id": "dead_bug",
+       "name": "Dead Bug",
+       "equip": "BW",
        "perSide": true,
+       "cue": "On your back, arms up, knees over hips. Reach one arm back and the opposite leg long, low back pressed into the mat the whole time. Slow, breathe out as you reach.",
+       "reps": "8-10",
        "alt": {
-        "id": "kb_row_3pt",
-        "name": "Three-Point Row (on the mat)",
-        "equip": "KB",
-        "cue": "Both knees and one hand on the mat — fully supported. Row to the hip.",
-        "perSide": true
+        "id": "bird_dog",
+        "name": "Bird Dog",
+        "equip": "BW",
+        "perSide": true,
+        "cue": "On all fours on the mat. Reach one arm forward and the opposite leg back until both are level with your body, pause 2s. Hips stay square; no arching."
        }
       }
      ]
@@ -420,15 +423,16 @@
         "id": "kb_hk_press",
         "name": "Half-Kneeling Press",
         "equip": "KB",
-        "cue": "Glute squeezed, ribs down.",
-        "perSide": true
+        "cue": "Kneel on the mat on the same side as the bell. Squeeze that glute, ribs down, press up until the biceps is by your ear. Light.",
+        "perSide": true,
+        "spine": "Half-kneeling locks the pelvis so the low back can't arch. If it does, use a lighter bell."
        }
       },
       {
        "id": "kb_hk_press",
        "name": "Half-Kneeling Press",
        "equip": "KB",
-       "cue": "Glute squeezed, ribs down. Move up a bell only if your back stays quiet.",
+       "cue": "Kneel on the mat on the same side as the bell. Squeeze that glute, ribs down, press up until the biceps is by your ear. Light.",
        "perSide": true,
        "spine": "Half-kneeling locks the pelvis so the low back can't arch. If it does, use a lighter bell.",
        "alt": {
@@ -442,14 +446,116 @@
      ]
     },
     {
-     "slot": "pr_pushup",
+     "slot": "pr_core2",
      "pair": "B",
+     "variants": [
+      {
+       "id": "bird_dog",
+       "name": "Bird Dog",
+       "equip": "BW",
+       "perSide": true,
+       "cue": "On all fours on the mat. Reach one arm forward and the opposite leg back until both are level with your body, pause 2s. Hips stay square; no arching.",
+       "reps": "6-8",
+       "alt": {
+        "id": "dead_bug",
+        "name": "Dead Bug",
+        "equip": "BW",
+        "perSide": true,
+        "cue": "On your back, arms up, knees over hips. Reach one arm back and the opposite leg long, low back pressed into the mat the whole time. Slow, breathe out as you reach."
+       }
+      },
+      {
+       "id": "bird_dog",
+       "name": "Bird Dog",
+       "equip": "BW",
+       "perSide": true,
+       "cue": "On all fours on the mat. Reach one arm forward and the opposite leg back until both are level with your body, pause 2s. Hips stay square; no arching.",
+       "reps": "8-10",
+       "alt": {
+        "id": "dead_bug",
+        "name": "Dead Bug",
+        "equip": "BW",
+        "perSide": true,
+        "cue": "On your back, arms up, knees over hips. Reach one arm back and the opposite leg long, low back pressed into the mat the whole time. Slow, breathe out as you reach."
+       }
+      },
+      {
+       "id": "plank_shoulder_tap",
+       "name": "Plank Shoulder Tap (knees or feet)",
+       "equip": "BW",
+       "perSide": true,
+       "cue": "High plank, feet wide. Tap the opposite shoulder without letting the hips rock. Knees down is fine.",
+       "reps": "8-10",
+       "alt": {
+        "id": "bird_dog",
+        "name": "Bird Dog",
+        "equip": "BW",
+        "perSide": true,
+        "cue": "On all fours on the mat. Reach one arm forward and the opposite leg back until both are level with your body, pause 2s. Hips stay square; no arching."
+       }
+      }
+     ]
+    },
+    {
+     "slot": "pr_triceps",
+     "pair": "C",
+     "variants": [
+      {
+       "id": "kb_floor_skull",
+       "name": "Floor Triceps Extension",
+       "equip": "KB",
+       "cue": "On your back on the mat, bell held by the horns above your chest. Upper arms stay still and vertical; bend only the elbows, lowering the bell toward your forehead, then extend.",
+       "reps": "10-15",
+       "alt": {
+        "id": "kb_kickback",
+        "name": "Triceps Kickback (hand on knee)",
+        "equip": "KB",
+        "cue": "Row stance, free hand on the front knee. Upper arm pinned along your side; straighten the elbow until the bell points back, squeeze, lower.",
+        "reps": "12-15",
+        "perSide": true
+       }
+      },
+      {
+       "id": "kb_tk_overhead_ext",
+       "name": "Tall-Kneeling Overhead Triceps Extension",
+       "equip": "KB",
+       "cue": "Both knees on the mat, glutes tight, ribs down. Bell by the horns behind your head, elbows pointing up. Extend until the arms are straight.",
+       "reps": "10-15",
+       "spine": "Ribs stay down — if your low back arches to get the bell up, use the floor version.",
+       "alt": {
+        "id": "kb_floor_skull",
+        "name": "Floor Triceps Extension",
+        "equip": "KB",
+        "cue": "On your back on the mat, bell held by the horns above your chest. Upper arms stay still and vertical; bend only the elbows, lowering the bell toward your forehead, then extend.",
+        "reps": "10-15"
+       }
+      },
+      {
+       "id": "kb_floor_skull",
+       "name": "Floor Triceps Extension",
+       "equip": "KB",
+       "cue": "On your back on the mat, bell held by the horns above your chest. Upper arms stay still and vertical; bend only the elbows, lowering the bell toward your forehead, then extend.",
+       "reps": "10-15",
+       "alt": {
+        "id": "kb_kickback",
+        "name": "Triceps Kickback (hand on knee)",
+        "equip": "KB",
+        "cue": "Row stance, free hand on the front knee. Upper arm pinned along your side; straighten the elbow until the bell points back, squeeze, lower.",
+        "reps": "12-15",
+        "perSide": true
+       }
+      }
+     ]
+    },
+    {
+     "slot": "pr_pushup",
+     "pair": "C",
      "variants": [
       {
        "id": "bw_knee_pushup",
        "name": "Knee Push-Up",
        "equip": "BW",
-       "cue": "Knees on the mat, straight line from knees to head. Lower until your chest is a fist off the mat, elbows about 45° from your sides.",
+       "cue": "Straight line knees to head, chest to the mat.",
        "alt": {
         "id": "bw_pushup",
         "name": "Push-Up",
@@ -466,117 +572,19 @@
         "id": "bw_knee_pushup",
         "name": "Knee Push-Up",
         "equip": "BW",
-        "cue": "Normal tempo."
+        "cue": "Straight line knees to head, chest to the mat."
        }
       },
       {
        "id": "bw_pushup",
        "name": "Push-Up",
        "equip": "BW",
-       "cue": "Toes and hands, body in one line, squeeze the glutes. Drop back to knees the moment your hips sag — those reps still count.",
+       "cue": "Full push-up, glutes squeezed.",
        "alt": {
         "id": "bw_knee_pushup",
         "name": "Knee Push-Up",
         "equip": "BW",
-        "cue": "Straight line knees to head."
-       }
-      }
-     ]
-    },
-    {
-     "slot": "pr_triceps",
-     "pair": "C",
-     "variants": [
-      {
-       "id": "kb_floor_skull",
-       "name": "Floor Triceps Extension",
-       "equip": "KB",
-       "cue": "On your back on the mat, bell held by the horns above your chest. Upper arms stay still and vertical; bend only the elbows, lowering the bell toward your forehead, then extend.",
-       "reps": "10-15",
-       "alt": {
-        "id": "bw_close_pushup",
-        "name": "Close-Grip Knee Push-Up",
-        "equip": "BW",
-        "cue": "Hands under the shoulders, elbows brush your ribs."
-       }
-      },
-      {
-       "id": "kb_tk_overhead_ext",
-       "name": "Tall-Kneeling Overhead Triceps Extension",
-       "equip": "KB",
-       "cue": "Both knees on the mat, glutes tight, ribs down. Bell by the horns behind your head, elbows pointing up. Extend until the arms are straight.",
-       "reps": "10-15",
-       "spine": "Ribs stay down — if your low back arches to get the bell up, use the floor version.",
-       "alt": {
-        "id": "kb_floor_skull",
-        "name": "Floor Triceps Extension",
-        "equip": "KB",
-        "cue": "Lying on the mat, elbows still.",
-        "reps": "10-15"
-       }
-      },
-      {
-       "id": "kb_floor_skull",
-       "name": "Floor Triceps Extension",
-       "equip": "KB",
-       "cue": "On your back on the mat, bell held by the horns above your chest. Upper arms stay still and vertical; bend only the elbows, lowering the bell toward your forehead, then extend.",
-       "reps": "10-15",
-       "alt": {
-        "id": "bw_close_pushup",
-        "name": "Close-Grip Knee Push-Up",
-        "equip": "BW",
-        "cue": "Hands under the shoulders, elbows brush your ribs."
-       }
-      }
-     ]
-    },
-    {
-     "slot": "pr_biceps",
-     "pair": "C",
-     "variants": [
-      {
-       "id": "kb_curl",
-       "name": "Two-Hand Curl (on the horns)",
-       "equip": "KB",
-       "cue": "Hold the horns, elbows pinned to your sides. Curl up, squeeze, lower slow. No leaning back.",
-       "reps": "10-15",
-       "alt": {
-        "id": "kb_hammer_curl",
-        "name": "Single-Arm Hammer Curl",
-        "equip": "KB",
-        "cue": "Thumb up, elbow still.",
-        "reps": "10-15",
-        "perSide": true
-       }
-      },
-      {
-       "id": "kb_hammer_curl",
-       "name": "Single-Arm Hammer Curl",
-       "equip": "KB",
-       "cue": "Grip the handle with your thumb up. Elbow stays by your side, slow on the way down.",
-       "reps": "10-15",
-       "perSide": true,
-       "alt": {
-        "id": "kb_curl",
-        "name": "Two-Hand Curl (on the horns)",
-        "equip": "KB",
-        "cue": "Elbows pinned.",
-        "reps": "10-15"
-       }
-      },
-      {
-       "id": "kb_curl",
-       "name": "Two-Hand Curl (on the horns)",
-       "equip": "KB",
-       "cue": "Heavier bell, 2 seconds down every rep.",
-       "reps": "10-15",
-       "alt": {
-        "id": "kb_hammer_curl",
-        "name": "Single-Arm Hammer Curl",
-        "equip": "KB",
-        "cue": "Thumb up, elbow still.",
-        "reps": "10-15",
-        "perSide": true
+        "cue": "Straight line knees to head, chest to the mat."
        }
       }
      ]
@@ -784,12 +792,13 @@
   "pull": {
    "name": "Upper · Pull",
    "short": "Pull",
-   "muscles": "Back · Rear Shoulders · Biceps · Triceps",
+   "muscles": "Back · Rear shoulders · Biceps · Core",
    "tone": "lavender",
    "exercises": [
     {
      "slot": "pu_row",
      "pair": "A",
+     "anchor": true,
      "variants": [
       {
        "id": "kb_row_knee",
@@ -805,49 +814,55 @@
         "perSide": true
        }
       }
-     ],
-     "anchor": true
+     ]
     },
     {
-     "slot": "pu_push",
+     "slot": "pu_carry",
      "pair": "A",
      "variants": [
       {
-       "id": "kb_floor_press",
-       "name": "Single-Arm Floor Press",
+       "id": "goblet_hold",
+       "name": "Goblet Hold March",
        "equip": "KB",
-       "cue": "On your back on the mat, knees bent. Lower until the upper arm rests on the mat, elbow about 45° from your side, then press straight up over the shoulder.",
        "perSide": true,
+       "cue": "Bell at the chest by the horns, march in place slowly, knee to hip height. Ribs down, stand tall.",
+       "reps": "10-12",
        "alt": {
-        "id": "bw_knee_pushup",
-        "name": "Knee Push-Up",
-        "equip": "BW",
-        "cue": "Straight line knees to head, chest to the mat."
+        "id": "suitcase_march",
+        "name": "Suitcase March",
+        "equip": "KB",
+        "perSide": true,
+        "cue": "Heavy bell in one hand, stand tall and march in place slowly, knee to hip height. Count steps on one leg. Don't lean toward the bell; switch hands."
        }
       },
       {
-       "id": "bw_knee_pushup",
-       "name": "Knee Push-Up",
-       "equip": "BW",
-       "cue": "Knees on the mat, straight line from knees to head. Lower until your chest is a fist off the mat, elbows about 45° from your sides.",
+       "id": "suitcase_march",
+       "name": "Suitcase March",
+       "equip": "KB",
+       "perSide": true,
+       "cue": "Heavy bell in one hand, stand tall and march in place slowly, knee to hip height. Count steps on one leg. Don't lean toward the bell; switch hands.",
+       "reps": "10-12",
        "alt": {
-        "id": "bw_pushup",
-        "name": "Push-Up",
-        "equip": "BW",
-        "cue": "Full push-up, glutes squeezed."
+        "id": "goblet_hold",
+        "name": "Goblet Hold March",
+        "equip": "KB",
+        "perSide": true,
+        "cue": "Bell at the chest by the horns, march in place slowly, knee to hip height. Ribs down, stand tall."
        }
       },
       {
-       "id": "kb_floor_press",
-       "name": "Single-Arm Floor Press",
+       "id": "suitcase_march",
+       "name": "Suitcase March",
        "equip": "KB",
-       "cue": "Heavier bell, 1s pause with the upper arm on the mat.",
        "perSide": true,
+       "cue": "Heavy bell in one hand, stand tall and march in place slowly, knee to hip height. Count steps on one leg. Don't lean toward the bell; switch hands.",
+       "reps": "12-15",
        "alt": {
-        "id": "bw_knee_pushup",
-        "name": "Knee Push-Up",
-        "equip": "BW",
-        "cue": "Straight line knees to head, chest to the mat."
+        "id": "goblet_hold",
+        "name": "Goblet Hold March",
+        "equip": "KB",
+        "perSide": true,
+        "cue": "Bell at the chest by the horns, march in place slowly, knee to hip height. Ribs down, stand tall."
        }
       }
      ]
@@ -872,21 +887,6 @@
        }
       },
       {
-       "id": "kb_halo",
-       "name": "Kettlebell Halo",
-       "equip": "KB",
-       "cue": "Bell upside-down by the horns. Slow circle around your head, close to the neck. Ribs down, glutes on. Reps are each way.",
-       "reps": "8",
-       "alt": {
-        "id": "kb_rear_raise",
-        "name": "Rear-Delt Raise (hand on knee)",
-        "equip": "KB",
-        "cue": "Arm out to the side, shoulder height.",
-        "reps": "12-15",
-        "perSide": true
-       }
-      },
-      {
        "id": "kb_high_pull",
        "name": "Single-Arm High Pull (hand on knee)",
        "equip": "KB",
@@ -896,8 +896,23 @@
         "id": "kb_rear_raise",
         "name": "Rear-Delt Raise (hand on knee)",
         "equip": "KB",
-        "cue": "Arm out to the side.",
+        "cue": "Row stance, lightest bell. Let the arm hang, then raise it out to the side to shoulder height with a soft elbow. Slow down.",
         "reps": "12-15",
+        "perSide": true
+       }
+      },
+      {
+       "id": "kb_rear_raise",
+       "name": "Rear-Delt Raise (hand on knee)",
+       "equip": "KB",
+       "cue": "Row stance, lightest bell. Let the arm hang, then raise it out to the side to shoulder height with a soft elbow. Slow down.",
+       "reps": "12-15",
+       "perSide": true,
+       "alt": {
+        "id": "kb_high_pull",
+        "name": "Single-Arm High Pull (hand on knee)",
+        "equip": "KB",
+        "cue": "Row stance. Pull the elbow up and out toward your ear. Upper back and rear shoulder.",
         "perSide": true
        }
       }
@@ -917,7 +932,35 @@
         "id": "kb_halo",
         "name": "Kettlebell Halo",
         "equip": "KB",
-        "cue": "Slow circles, ribs down.",
+        "cue": "Slow circles around the head, ribs down.",
+        "reps": "8"
+       }
+      },
+      {
+       "id": "kb_halo",
+       "name": "Kettlebell Halo",
+       "equip": "KB",
+       "cue": "Slow circles around the head, ribs down.",
+       "reps": "8",
+       "alt": {
+        "id": "kb_pullover",
+        "name": "Floor Pullover",
+        "equip": "KB",
+        "cue": "On your back on the mat, knees bent, bell by the horns over your chest. Keep the elbows soft and lower it back behind your head until your arms are by your ears, then pull it back over. Ribs stay down.",
+        "reps": "10-15"
+       }
+      },
+      {
+       "id": "kb_pullover",
+       "name": "Floor Pullover",
+       "equip": "KB",
+       "cue": "On your back on the mat, knees bent, bell by the horns over your chest. Keep the elbows soft and lower it back behind your head until your arms are by your ears, then pull it back over. Ribs stay down.",
+       "reps": "10-15",
+       "alt": {
+        "id": "kb_halo",
+        "name": "Kettlebell Halo",
+        "equip": "KB",
+        "cue": "Slow circles around the head, ribs down.",
         "reps": "8"
        }
       }
@@ -927,21 +970,6 @@
      "slot": "pu_biceps",
      "pair": "C",
      "variants": [
-      {
-       "id": "kb_hammer_curl",
-       "name": "Single-Arm Hammer Curl",
-       "equip": "KB",
-       "cue": "Grip the handle with your thumb up. Elbow stays by your side, slow on the way down.",
-       "reps": "10-15",
-       "perSide": true,
-       "alt": {
-        "id": "kb_curl",
-        "name": "Two-Hand Curl (on the horns)",
-        "equip": "KB",
-        "cue": "Elbows pinned.",
-        "reps": "10-15"
-       }
-      },
       {
        "id": "kb_curl",
        "name": "Two-Hand Curl (on the horns)",
@@ -961,15 +989,30 @@
        "id": "kb_hammer_curl",
        "name": "Single-Arm Hammer Curl",
        "equip": "KB",
-       "cue": "Grip the handle with your thumb up. Elbow stays by your side, slow on the way down.",
+       "cue": "Thumb up, elbow still.",
        "reps": "10-15",
        "perSide": true,
        "alt": {
         "id": "kb_curl",
         "name": "Two-Hand Curl (on the horns)",
         "equip": "KB",
-        "cue": "Elbows pinned.",
+        "cue": "Hold the horns, elbows pinned to your sides. Curl up, squeeze, lower slow. No leaning back.",
         "reps": "10-15"
+       }
+      },
+      {
+       "id": "kb_curl",
+       "name": "Two-Hand Curl (on the horns)",
+       "equip": "KB",
+       "cue": "Hold the horns, elbows pinned to your sides. Curl up, squeeze, lower slow. No leaning back.",
+       "reps": "10-15",
+       "alt": {
+        "id": "kb_hammer_curl",
+        "name": "Single-Arm Hammer Curl",
+        "equip": "KB",
+        "cue": "Thumb up, elbow still.",
+        "reps": "10-15",
+        "perSide": true
        }
       }
      ]
@@ -982,23 +1025,9 @@
        "id": "kb_kickback",
        "name": "Triceps Kickback (hand on knee)",
        "equip": "KB",
-       "cue": "Row stance, free hand on the front knee. Upper arm pinned along your side; straighten the elbow until the bell points back, squeeze, lower.",
+       "cue": "Row stance, free hand on the front knee. Upper arm pinned along your side; straighten the elbow until the bell points back, squeeze, lower slow.",
        "reps": "12-15",
        "perSide": true,
-       "alt": {
-        "id": "kb_floor_skull",
-        "name": "Floor Triceps Extension",
-        "equip": "KB",
-        "cue": "Lying on the mat, elbows still.",
-        "reps": "10-15"
-       }
-      },
-      {
-       "id": "kb_floor_skull",
-       "name": "Floor Triceps Extension",
-       "equip": "KB",
-       "cue": "On your back on the mat, bell held by the horns above your chest. Upper arms stay still and vertical; bend only the elbows, lowering the bell toward your forehead, then extend.",
-       "reps": "10-15",
        "alt": {
         "id": "bw_close_pushup",
         "name": "Close-Grip Knee Push-Up",
@@ -1007,18 +1036,31 @@
        }
       },
       {
-       "id": "kb_tk_overhead_ext",
-       "name": "Tall-Kneeling Overhead Triceps Extension",
+       "id": "kb_kickback",
+       "name": "Triceps Kickback (hand on knee)",
        "equip": "KB",
-       "cue": "Both knees on the mat, glutes tight, ribs down. Bell by the horns behind your head, elbows pointing up. Extend until the arms are straight.",
-       "reps": "10-15",
-       "spine": "Ribs stay down — if your low back arches to get the bell up, use the floor version.",
+       "cue": "Row stance, free hand on the front knee. Upper arm pinned along your side; straighten the elbow until the bell points back, squeeze, lower slow.",
+       "reps": "12-15",
+       "perSide": true,
        "alt": {
-        "id": "kb_floor_skull",
-        "name": "Floor Triceps Extension",
-        "equip": "KB",
-        "cue": "Lying on the mat, elbows still.",
-        "reps": "10-15"
+        "id": "bw_close_pushup",
+        "name": "Close-Grip Knee Push-Up",
+        "equip": "BW",
+        "cue": "Hands under the shoulders, elbows brush your ribs."
+       }
+      },
+      {
+       "id": "kb_kickback",
+       "name": "Triceps Kickback (hand on knee)",
+       "equip": "KB",
+       "cue": "Row stance, free hand on the front knee. Upper arm pinned along your side; straighten the elbow until the bell points back, squeeze, lower slow.",
+       "reps": "10-12",
+       "perSide": true,
+       "alt": {
+        "id": "bw_close_pushup",
+        "name": "Close-Grip Knee Push-Up",
+        "equip": "BW",
+        "cue": "Hands under the shoulders, elbows brush your ribs."
        }
       }
      ]
