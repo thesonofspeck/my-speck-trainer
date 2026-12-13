@@ -73,6 +73,10 @@ const getBlock = w => P.blocks.find(b => b.weeks.includes(w)) || P.blocks[P.bloc
 const blockIndex = w => Math.max(0, P.blocks.indexOf(getBlock(w)));
 const setsFor = w => { const b = getBlock(w); return b.sets[w - b.weeks[0]] ?? b.sets[b.sets.length-1]; };
 const repsFor = (ex, w) => ex.reps || getBlock(w).reps;
+// Is the last set of the week a max set (as many good reps as possible)?
+const amrapFor = w => { const b = getBlock(w), a = b.amrap || []; return !!(a[w - b.weeks[0]] ?? a[a.length-1]); };
+const setsLabel = (w, reps) => { const n = setsFor(w), r = reps || getBlock(w).reps; return amrapFor(w) ? `${n-1} × ${r} + max` : `${n} × ${r}`; };
+const hasCore = kind => !!P.days[kind].core;
 const repRange = r => { const [lo, hi] = String(r).split('-').map(Number); return { lo, hi: hi||lo }; };
 const restSeconds = w => parseInt(getBlock(w).rest) || 60;
 const startDate = () => parseISO(store.settings.startDate);
@@ -157,13 +161,14 @@ function allExercisesFor(kind) {
   (P.days[kind].exercises||[]).forEach(slot => slot.variants.forEach(v => [v, v.alt].forEach(e => { if(e && !seen.has(e.id)) { seen.add(e.id); out.push(Object.assign({anchor:!!slot.anchor}, e)); } })));
   return out;
 }
-// Supersets: each round of a pair is ~2.5 min (both moves + rest), ~3.5 if a move is per side.
+// Supersets: each round of a pair is ~2.2 min (both moves + rest), plus ~0.6 for each move done per side.
 function estimateMinutes(kind, w, sess) {
   const sets = setsFor(w), exs = exercisesFor(kind, w, sess);
   let lift = 0;
-  [...new Set(exs.map(e=>e.pair))].forEach(p => { const pe = exs.filter(e=>e.pair===p); lift += sets * (2.5 + pe.filter(e=>e.perSide).length*0.6); });
+  [...new Set(exs.map(e=>e.pair))].forEach(p => { const pe = exs.filter(e=>e.pair===p); lift += sets * (2.2 + pe.filter(e=>e.perSide).length*0.6); });
   lift = Math.round(lift);
-  return { warm:P.meta.warmupMinutes, lift, core:P.meta.coreMinutes, total:P.meta.warmupMinutes+lift+P.meta.coreMinutes };
+  const core = hasCore(kind) ? P.meta.coreMinutes : 0;
+  return { warm:P.meta.warmupMinutes, lift, core, total:P.meta.warmupMinutes+lift+core };
 }
 
 /* ---------------- History / progression ---------------- */
@@ -179,7 +184,7 @@ function liftSessions() {
 const hasLog = arr => Array.isArray(arr) && arr.some(x => x && (x.w!=null || x.r!=null));
 // Every logged session of an exercise, whichever day it was on (rows show up on Press and Pull days).
 function exerciseLogs(exId) {
-  return liftSessions().filter(e => e.s.sets && hasLog(e.s.sets[exId])).map(e => ({ cycle:e.cycle, week:e.week, kind:e.kind, order:e.order, sets:e.s.sets[exId].filter(x=>x&&(x.w!=null||x.r!=null)) }));
+  return liftSessions().filter(e => e.s.sets && hasLog(e.s.sets[exId])).map(e => ({ cycle:e.cycle, week:e.week, kind:e.kind, order:e.order, amrap: amrapFor(e.week), sets:e.s.sets[exId].filter(x=>x&&(x.w!=null||x.r!=null)) }));
 }
 function lastLog(kind, exId, cycle, week) {
   const order = LIFT_KINDS.indexOf(kind);
@@ -192,32 +197,42 @@ function fmtSets(sets, units) {
   if(ws.length===1) return `${ws[0]} ${units} × ${reps}`;
   return sets.map(s=>`${s.w!=null?s.w:'–'}×${s.r!=null?s.r:'–'}`).join('  ');
 }
-// Suggest the next session's bell + reps. Double progression: fill the rep range, then the next bell up.
+// Suggest the next session's bell + reps. Sets 1-2 are working sets; with a max set, the last one is as many good reps as possible.
+// Double progression: when the working sets hit the top of the range and the max set beats it by 2+, move up a bell.
 function suggestNext(ex, last, w) {
-  const sets = setsFor(w);
+  const sets = setsFor(w), amrap = amrapFor(w);
   const { lo, hi } = repRange(repsFor(ex, w));
-  const units = store.settings.units;
-  const bw = ex.equip==='BW';
-  const extend = arr => Array.from({length:sets},(_,i)=> arr[Math.min(i, arr.length-1)]);
-  if(!last) return { kind:'new', weight:null, reps:Array(sets).fill(lo), text: bw
-    ? `First time. Aim for ${lo} clean reps per set with a few left in the tank.`
-    : `First time. Pick a bell you could do ${hi+3} reps with, and aim for ${lo} clean reps per set. Log the bell and the app takes it from here.` };
-  const reps = last.sets.map(s=>s.r).filter(r=>r!=null);
-  const ws = last.sets.map(s=>s.w).filter(x=>x!=null);
+  const units = store.settings.units, bw = ex.equip==='BW';
+  const work = amrap ? sets-1 : sets;
+  const out = (kind, weight, workReps, maxTarget, text) => ({ kind, weight, amrap, reps: amrap ? [...workReps.slice(0, work), maxTarget] : workReps.slice(0, sets), text });
+  const fill = r => Array(sets).fill(r);
+  if(!last) return out('new', null, fill(lo), lo, bw
+    ? `First time. Sets 1 and 2: ${lo} clean reps.${amrap?' Set 3: as many good reps as you can.':''}`
+    : `First time. Pick a bell you could do ${hi+3} reps with. Sets 1 and 2: ${lo} clean reps.${amrap?' Set 3: same bell, as many good reps as you can.':''} Log it and the app takes it from here.`);
+  const logged = last.sets.filter(x => x && x.r!=null);
+  const ws = last.sets.map(x=>x.w).filter(x=>x!=null);
   const weight = bw ? null : (ws.length ? Math.max(...ws) : null);
-  if(!reps.length) return { kind:'hold', weight, reps:Array(sets).fill(lo), text:`Reps weren't logged last time. Stay at ${weight!=null?`${weight} ${units}`:'the same bell'} and aim for ${lo}-${hi}.` };
-  if(reps.every(r => r >= hi)) {
-    if(bw) return { kind:'up', weight:null, reps:Array(sets).fill(lo), text:`You hit ${hi}+ on every set. Make it harder — less incline, a slower lowering, or the next variation — and start again at ${lo}.` };
+  // The last logged set was a max set if that session had one; treat the rest as working sets.
+  const lastWasMax = logged.length >= 3 && last.amrap !== false;
+  const workR = (lastWasMax ? logged.slice(0, -1) : logged).map(x=>x.r);
+  const maxR = lastWasMax ? logged[logged.length-1].r : null;
+  const nextMax = r => Math.max(hi, (maxR ?? hi) + 1);
+  if(!workR.length) return out('hold', weight, fill(lo), hi, `Reps weren't logged last time. Stay at ${weight!=null?`${weight} ${units}`:'the same bell'} and aim for ${lo}-${hi}.`);
+  const topped = workR.every(r => r >= hi) && (maxR==null || maxR >= hi + 2);
+  if(topped) {
+    if(bw) return out('up', null, fill(lo), lo, `Working sets hit ${hi}${maxR!=null?` and the max set got ${maxR}`:''}. Make it harder — the next variation or a slower lowering — and start again at ${lo}.`);
     const nw = weight!=null ? nextBell(weight) : null;
-    if(weight!=null && nw==null) return { kind:'add', weight, reps:Array(sets).fill(hi), text:`You've topped out at your heaviest bell. Keep it, and make it harder: 3 seconds on the way down, or a pause at the hardest point.` };
-    return { kind:'up', weight:nw, reps:Array(sets).fill(lo), text: nw!=null ? `You hit ${hi}+ on every set. Move up to the ${nw} ${units} bell and start again at ${lo} reps.` : `You hit ${hi}+ on every set. Move up a bell and start again at ${lo} reps.` };
+    if(weight!=null && nw==null) return out('add', weight, fill(hi), nextMax(), `You've topped out your heaviest bell. Keep it and make it harder: 3 seconds on the way down, or a pause at the hardest point.`);
+    return out('up', nw, fill(lo), lo, nw!=null ? `Working sets hit ${hi}${maxR!=null?` and the max set got ${maxR}`:''}. Move up to the ${nw} ${units} bell and start again at ${lo}.` : `Working sets hit ${hi}. Move up a bell and start again at ${lo}.`);
   }
-  const avg = reps.reduce((a,b)=>a+b,0)/reps.length;
-  if(avg < lo - 2 && weight!=null) { const pw = prevBell(weight); if(pw!=null) return { kind:'down', weight:pw, reps:Array(sets).fill(lo), text:`Reps fell well under ${lo}, so that bell is too heavy for now. Go back to ${pw} ${units} and own ${lo} clean reps.` }; }
-  if(reps.some(r => r < lo)) return { kind:'hold', weight, reps:extend(reps).map(r=>Math.max(lo, Math.min(hi, r))), text:`Same ${bw?'version':'bell'}. Get every set to at least ${lo} reps before adding more.` };
-  return { kind:'add', weight, reps:extend(reps).map(r => Math.min(hi, r + 1)), text:`Same ${bw?'version':'bell'}, one more rep per set. When every set reaches ${hi}, ${bw?'make it harder':'move up a bell'}.` };
+  const avg = workR.reduce((a,b)=>a+b,0)/workR.length;
+  if(avg < lo - 2 && weight!=null) { const pw = prevBell(weight); if(pw!=null) return out('down', pw, fill(lo), lo, `Working sets fell well under ${lo}, so that bell is too heavy for now. Go back to ${pw} ${units} and own ${lo} clean reps.`); }
+  const ext = arr => Array.from({length:work},(_,i)=> arr[Math.min(i, arr.length-1)]);
+  if(workR.some(r => r < lo)) return out('hold', weight, ext(workR).map(r=>Math.max(lo, Math.min(hi, r))), nextMax(), `Same ${bw?'version':'bell'}. Get sets 1 and 2 to at least ${lo} before adding more.${amrap?` Max set: beat ${maxR ?? lo}.`:''}`);
+  return out('add', weight, ext(workR).map(r => Math.min(hi, r + 1)), nextMax(), `Same ${bw?'version':'bell'}, one more rep on sets 1 and 2.${amrap?` Max set: beat ${maxR ?? hi}.`:''} Move up when both hit ${hi} and the max set gets ${hi+2}+.`);
 }
-const fmtSuggest = (sg, units) => sg.weight!=null ? `${sg.weight} ${units} × ${sg.reps.join(', ')}` : `${sg.reps.join(', ')} reps`;
+const repsText = sg => sg.reps.map((r, i) => sg.amrap && i===sg.reps.length-1 ? `${r}+` : String(r)).join(', ');
+const fmtSuggest = (sg, units) => sg.weight!=null ? `${sg.weight} ${units} × ${repsText(sg)}` : `${repsText(sg)} reps`;
 
 /* ---------------- Counting ---------------- */
 function weekStats(w) {
@@ -241,27 +256,42 @@ const REMINDER_SERVER = ((typeof SPECK_CONFIG!=='undefined' && SPECK_CONFIG.remi
 const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints > 1);
 const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-function reminderState() { if(!store.settings.reminders) store.settings.reminders = { on:false, time:'19:30', id:null }; return store.settings.reminders; }
+// Two reminders: a morning heads-up on training days, and an evening nudge if the session isn't done.
+function reminderState() {
+  const r = store.settings.reminders ||= { on:false, id:null };
+  r.am ||= { on:true, time:'06:30' };
+  r.pm ||= { on:true, time: r.time || '19:30' };
+  return r;
+}
 const fmtClock = hhmm => { const [H, M] = hhmm.split(':').map(Number); return `${(H%12)||12}:${String(M).padStart(2,'0')} ${H<12?'AM':'PM'}`; };
 const b64urlBytes = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/') + '==='.slice((s.length+3)%4)), c => c.charCodeAt(0));
 
+// One line on what a day holds, for the morning notification.
+function daySummary(day, w) {
+  if(CARDIO_KINDS.includes(day.kind)) { const o = cardioPickFor(day.kind, w); return `${o.name}. About 30 minutes.`; }
+  const exs = exercisesFor(day.kind, w, getSession(day.key));
+  const pairs = [...new Set(exs.map(e => e.pair))].map(p => exs.filter(e => e.pair===p).map(e => e.name.replace(/\s*\([^)]*\)/g, '')).join(' + '));
+  return `${pairs.join(', ')}${hasCore(day.kind) ? ', then core' : ''}. ${setsLabel(w)}, about ${estimateMinutes(day.kind, w, getSession(day.key)).total} min.`;
+}
 // The next 4 weeks: which days have a session, and which of those are done.
 function reminderPlan() {
-  const plan = {}, done = [], base = new Date(today.getFullYear(), today.getMonth(), today.getDate()), weeks = {};
+  const plan = {}, info = {}, done = [], base = new Date(today.getFullYear(), today.getMonth(), today.getDate()), weeks = {};
   for(let i=0; i<28; i++) {
     const d = addDays(base, i), n = daysBetween(startDate(), d), w = Math.floor(n/7) + 1;
     if(w < 1 || w > WEEKS) continue;
     const day = (weeks[w] ||= buildWeek(w)).days[((n%7)+7)%7];
     if(day.kind==='rest') continue;
     plan[iso(d)] = day.def.name;
+    if(i < 8) info[iso(d)] = daySummary(day, w);
     if((getSession(day.key)||{}).done) done.push(iso(d));
   }
-  return { plan, done };
+  return { plan, info, done };
 }
+const reminderTimes = r => ({ am: r.am.on ? r.am.time : null, pm: r.pm.on ? r.pm.time : null });
 // The service worker reads this to word the notification.
-function writeSwState(plan, done) {
+function writeSwState(st) {
   if(!('caches' in window)) return;
-  caches.open('speck-state').then(c => c.put('./__state', new Response(JSON.stringify({ plan, done }), { headers:{'Content-Type':'application/json'} }))).catch(()=>{});
+  caches.open('speck-state').then(c => c.put('./__state', new Response(JSON.stringify(st), { headers:{'Content-Type':'application/json'} }))).catch(()=>{});
 }
 // App icon badge: a dot on the Home Screen icon while today's session is still to do.
 function updateBadge() {
@@ -279,13 +309,13 @@ function scheduleReminderSync() {
 async function syncReminders() {
   const r = reminderState();
   if(!r.on || !REMINDER_SERVER) return;
-  const { plan, done } = reminderPlan();
-  writeSwState(plan, done);
+  const { plan, info, done } = reminderPlan(), times = reminderTimes(r);
+  writeSwState({ plan, info, done, ...times });
   try {
     const reg = await navigator.serviceWorker.ready;
     const sub = await reg.pushManager.getSubscription();
     const res = await fetch(`${REMINDER_SERVER}/sync`, { method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ id:r.id, subscription: sub ? sub.toJSON() : undefined, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, time:r.time, plan, done }) });
+      body: JSON.stringify({ id:r.id, subscription: sub ? sub.toJSON() : undefined, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, ...times, plan, done }) });
     r.error = res.ok ? null : `The reminder service answered ${res.status}.`;
     if(res.ok) r.lastSync = new Date().toISOString();
   } catch { r.error = 'Couldn’t reach the reminder service. It will retry next time you open the app.'; }
@@ -503,7 +533,7 @@ function heroCard(t, wk) {
     card.appendChild(h('div',{className:'hero-title'},def.name));
     card.appendChild(h('div',{className:'hero-sub'},def.muscles));
     const chips = h('div',{className:'chips'});
-    if(lift) { chips.appendChild(chip(`~${est.total} min`)); chips.appendChild(chip(`${setsFor(wk.week)} × ${wk.block.reps}`)); chips.appendChild(chip('2 supersets + core')); }
+    if(lift) { const np = new Set(exercisesFor(day.kind, wk.week, sess).map(e=>e.pair)).size; chips.appendChild(chip(`~${est.total} min`)); chips.appendChild(chip(setsLabel(wk.week))); chips.appendChild(chip(`${np} supersets${hasCore(day.kind)?' + core':''}`)); }
     else { const o = def.options.find(x=>x.id===sess.choice) || cardioPickFor(day.kind, wk.week); chips.appendChild(chip(`${P.meta.sessionMinutes} min`)); chips.appendChild(chip(o.name)); }
     card.appendChild(chips);
     if(lift && prog.done>0 && !sess.done) card.appendChild(h('div',{className:'prog'},h('div',{className:'prog-bar'},h('div',{className:'prog-fill',style:{width:`${Math.round(prog.done/prog.total*100)}%`,background:col(tone)}})),h('span',{className:'prog-text'},`${prog.done}/${prog.total} sets`)));
@@ -628,7 +658,7 @@ function renderSheet() {
     const ex = sh.ex;
     panel.appendChild(h('div',{className:'sheet-title'},ex.name));
     panel.appendChild(h('div',{className:'sheet-sub'},`${ex.equip==='BW'?'Bodyweight':'Kettlebell'}${ex.perSide?' · each side':''}`));
-    const fig = MOVES.figure(ex.id, sh.tone);
+    const fig = MOVES.figure(ex.id, sh.tone, { units: store.settings.units });
     if(fig) panel.appendChild(h('div',{className:'mv-box lg'}, fig));
     panel.appendChild(h('p',{className:'ex-cue'},ex.cue));
     if(ex.spine) panel.appendChild(h('p',{className:'ex-spine'},ex.spine));
@@ -727,7 +757,7 @@ function renderPlan(app) {
   card.appendChild(h('div',{className:'card-row'},
     h('span',{className:'card-date'},`${wk.startDate} – ${wk.endDate}`),
     h('span',{className:'tag',style:{color:col(block.tone),background:tint(block.tone,14)}},block.name)));
-  const rx = h('div',{className:'chips'}); rx.appendChild(chip(`${sets} × ${block.reps}`)); rx.appendChild(chip(`RPE ${block.rpe}`)); rx.appendChild(chip(`Rest ${block.rest}`)); card.appendChild(rx);
+  const rx = h('div',{className:'chips'}); rx.appendChild(chip(setsLabel(wNum))); rx.appendChild(chip(`RPE ${block.rpe}`)); rx.appendChild(chip(`Rest ${block.rest}`)); card.appendChild(rx);
   card.appendChild(h('p',{className:'card-text'},block.focus));
   card.appendChild(h('div',{className:'prog'},h('div',{className:'prog-bar'},h('div',{className:'prog-fill',style:{width:`${stats.planned?Math.round(stats.done/stats.planned*100):0}%`,background:col(block.tone)}})),h('span',{className:'prog-text'},`${stats.done}/${stats.planned}`)));
   sec.appendChild(card);
@@ -743,7 +773,7 @@ function renderPlan(app) {
     const g = h('div',{className:'lift-group'});
     g.appendChild(h('div',{className:'lift-group-head',style:{color:col(def.tone)}},dot(def.tone),def.name,h('span',{className:'lift-group-sub'},def.muscles)));
     exercisesFor(k, wNum, null).forEach((ex, j) => g.appendChild(h('button',{className:'lift-line tap',onClick:()=>openSheet({type:'move',week:wNum,ex,tone:def.tone})},h('span',{className:'lift-n'},ex.label),h('span',{className:'lift-name'},ex.name),ex.anchor?h('span',{className:'tag sm'},'Anchor'):null,ex.newThisBlock?h('span',{className:'tag sm tint'},'New'):null,MOVES.has(ex.id)?h('span',{className:'lift-play'},icon('chev',16)):null)));
-    g.appendChild(h('div',{className:'lift-line core'},h('span',{className:'lift-n'},'+'),h('span',{className:'lift-name'},'Core: '+coreFor(k, wNum).map(c=>c.name).join(' · '))));
+    if(hasCore(k)) g.appendChild(h('div',{className:'lift-line core'},h('span',{className:'lift-n'},'+'),h('span',{className:'lift-name'},'Core: '+coreFor(k, wNum).map(c=>c.name).join(' · '))));
     lcard.appendChild(g);
   });
   CARDIO_KINDS.forEach(k => {
@@ -924,17 +954,23 @@ function renderSettingsScreen(app) {
   const r = reminderState();
   if(!REMINDER_SERVER) {
     cr.appendChild(h('div',{className:'opt-title'},'Not set up yet'));
-    cr.appendChild(h('p',{className:'field-note'},'Get a notification when today’s session isn’t done by a time you pick. It needs the small reminder service in server/reminders to be deployed first; then its address goes in js/config.js.'));
+    cr.appendChild(h('p',{className:'field-note'},'Get a morning heads-up on training days, and a nudge if the session isn’t done by evening. It needs the small reminder service in server/reminders to be deployed first; then its address goes in js/config.js.'));
   } else {
+    const anyOn = r.am.on || r.pm.on;
     cr.appendChild(h('div',{className:'rem-row'},
       h('div',{className:'rem-text'},
         h('div',{className:'opt-title'}, r.on ? 'Reminders on' : 'Reminders off'),
-        h('div',{className:'opt-hint'}, r.on ? `If today’s session isn’t done by ${fmtClock(r.time)}, you’ll get one nudge. Rest days stay quiet.` : 'One nudge on training days, only if the session isn’t done yet.')),
+        h('div',{className:'opt-hint'}, r.on ? (anyOn ? 'Training days only. Rest days stay quiet.' : 'Both reminders are switched off below.') : 'A morning heads-up and an evening nudge on training days.')),
       h('button',{className: r.on ? 'btn-secondary sm' : 'btn-primary sm', style: r.on ? null : {background:'var(--tint)'}, onClick: r.on ? disableReminders : enableReminders}, r.on ? 'Turn off' : 'Turn on')));
-    cr.appendChild(h('div',{className:'field-label'},'Remind me at'));
-    const tIn = h('input',{className:'date-in',type:'time',id:'remind-time',value:r.time});
-    tIn.addEventListener('change',()=>{ if(!tIn.value) return; r.time = tIn.value; saveStore(); render(); });
-    cr.appendChild(tIn);
+    const remLine = (key, title, hint) => {
+      const o = r[key];
+      const tIn = h('input',{className:'date-in rem-time',type:'time',id:`remind-${key}`,value:o.time,disabled:!o.on});
+      tIn.addEventListener('change',()=>{ if(!tIn.value) return; o.time = tIn.value; saveStore(); render(); });
+      const sw = h('button',{className:`rem-switch${o.on?' on':''}`,role:'switch','aria-checked':String(o.on),'aria-label':title,onClick:()=>{ o.on = !o.on; saveStore(); render(); }}, h('span'));
+      return h('div',{className:'rem-line'}, sw, h('div',{className:'rem-text'}, h('div',{className:'opt-title'},title), h('div',{className:'opt-hint'},hint)), tIn);
+    };
+    cr.appendChild(remLine('am','Morning heads-up','What’s in store today.'));
+    cr.appendChild(remLine('pm','Not done yet','Only if you haven’t trained yet.'));
     if(r.on) cr.appendChild(h('div',{className:'btn-row'},h('button',{className:'text-btn',onClick:testReminder},'Send a test notification'), r.testSent ? h('span',{className:'field-note ok'},'Sent — check your phone') : null));
     cr.appendChild(h('p',{className:'field-note'}, isIOS() ? 'iPhone: works from the Home Screen app (iOS 16.4 or later).' : 'Works in Chrome, Edge, Firefox and Safari.'));
   }
@@ -984,7 +1020,7 @@ function renderSession(app) {
   const head = h('header',{className:'sh'});
   head.appendChild(h('button',{className:'back',onClick:closeScreen},icon('back',22),h('span',null, state.screen.from==='plan' ? `Week ${wNum}` : 'Today')));
   const row = h('div',{className:'sh-row'});
-  row.appendChild(h('div',{className:'sh-text'},h('h1',{className:'sh-title',style:{color:col(def.tone)}},def.name),h('div',{className:'sh-sub'},`${day.dowName}, ${day.date}${lift?` · ${setsFor(wNum)} × ${block.reps} · rest ${block.rest}`:''}`)));
+  row.appendChild(h('div',{className:'sh-text'},h('h1',{className:'sh-title',style:{color:col(def.tone)}},def.name),h('div',{className:'sh-sub'},`${day.dowName}, ${day.date}${lift?` · ${setsLabel(wNum)} · rest ${block.rest}`:''}`)));
   if(lift) row.appendChild(h('button',{className:'icon-btn','aria-label':'Start rest timer',onClick:()=>startTimer(restSeconds(wNum))},icon('timer')));
   head.appendChild(row);
   app.appendChild(head);
@@ -1013,10 +1049,11 @@ function renderLiftSession(body, wk, day, sess, units) {
   const prog = sessionProgress(day.kind, wNum, sess);
 
   const plan = h('div',{className:'time-plan'});
-  [{l:'Warm-up',m:est.warm,t:'gray'},{l:'Supersets',m:est.lift,t:tone},{l:'Core',m:est.core,t:'lavender'}]
+  [{l:'Warm-up',m:est.warm,t:'gray'},{l:'Supersets',m:est.lift,t:tone},...(est.core?[{l:'Core',m:est.core,t:'lavender'}]:[])]
     .forEach(s => plan.appendChild(h('div',{className:'time-seg',style:{flex:Math.max(s.m,6),background:tint(s.t,16),color:col(s.t)}},h('span',{className:'time-seg-l'},s.l),h('span',{className:'time-seg-m'},`${s.m}m`))));
   body.appendChild(plan);
-  body.appendChild(h('p',{className:'field-note how'},`Do A1 then A2, rest ${wk.block.rest}, repeat for ${sets} rounds. Then the B pair. Short on time? Stop after the A pair — it still counts.`));
+  const amrap = amrapFor(wNum), pairNames = [...new Set(exs.map(e=>e.pair))];
+  body.appendChild(h('p',{className:'field-note how'},`Do A1 then A2, rest ${wk.block.rest}, repeat for ${sets} rounds. Then ${pairNames.slice(1).join(', then ')}.${amrap ? ' Round 3 is your max set: same bell, as many good reps as you can — stop at the first rep that looks different.' : ''} Short on time? Stop after the A pair — it still counts.`));
 
   const top = h('div',{className:'toprow'});
   top.appendChild(h('span',{className:'toprow-prog'},`${prog.done}/${prog.total} sets`));
@@ -1053,14 +1090,14 @@ function renderLiftSession(body, wk, day, sess, units) {
     card.appendChild(h('button',{className:'ex-head',onClick:()=>{state.exOpen[ex.id]=!open;render();}},
       h('span',{className:'ex-num',style:{background:col(tone)}},ex.label),
       h('span',{className:'ex-name'},ex.name, ex.anchor ? h('span',{className:'tag sm'},'Anchor') : null, ex.newThisBlock ? h('span',{className:'tag sm tint'},'New') : null, ex.swapped ? h('span',{className:'tag sm warn'},'Swapped') : null),
-      h('span',{className:'ex-target'},`${sets} × ${reps}${ex.perSide?' /side':''}`),
+      h('span',{className:'ex-target'},`${setsLabel(wNum, reps)}${ex.perSide?' /side':''}`),
       h('span',{className:`arrow${open?' open':''}`},icon('chev',16))));
     card.appendChild(h('div',{className:`ex-line ${sg.kind}`},
       h('span',{className:'ex-last'}, last ? (bw ? `Last ${last.sets.map(x=>x.r!=null?x.r:'–').join(', ')} reps` : `Last ${fmtSets(last.sets, units).replace(' '+units,'')}`) : 'First time'),
-      h('span',{className:'ex-now'}, sg.weight!=null ? `${sg.weight} ${units} × ${sg.reps.join(', ')}` : bw ? `${sg.reps.join(', ')} reps` : `${sg.reps.join(', ')} reps · find a bell`)));
+      h('span',{className:'ex-now'}, sg.weight!=null ? `${sg.weight} ${units} × ${repsText(sg)}` : bw ? `${repsText(sg)} reps` : `${repsText(sg)} reps · find a bell`)));
     if(open) {
       const det = h('div',{className:'ex-details'});
-      const fig = MOVES.figure(ex.id, tone);
+      const fig = MOVES.figure(ex.id, tone, { units });
       if(fig) det.appendChild(h('div',{className:'mv-box'}, fig));
       det.appendChild(h('p',{className:'ex-cue'},ex.cue));
       if(ex.spine) det.appendChild(h('p',{className:'ex-spine'},ex.spine));
@@ -1073,11 +1110,12 @@ function renderLiftSession(body, wk, day, sess, units) {
       const cur = logged[si] || {};
       const isNext = nextSet && nextSet.i===i && nextSet.si===si;
       const row = h('div',{className:`set${cur.done?' done':''}${isNext?' next':''}${bw?' bw':''}`});
-      row.appendChild(h('span',{className:'set-n'},String(si+1)));
+      const isMax = amrap && si===sets-1;
+      row.appendChild(h('span',{className:`set-n${isMax?' max':''}`}, isMax ? 'MAX' : String(si+1)));
       const wIn = h('input',{className:'set-in',id:`${day.key}-${ex.id}-${si}-w`,type:'number',inputmode:'decimal',step:'0.5',min:'0','aria-label':`Set ${si+1} weight`,placeholder: sg.weight!=null ? String(sg.weight) : '–'});
       if(cur.w!=null) wIn.value = cur.w;
       wIn.addEventListener('input',()=>{ setSetField(day.key, ex.id, si, 'w', wIn.value); scheduleNextPlan(); });
-      const rIn = h('input',{className:'set-in',id:`${day.key}-${ex.id}-${si}-r`,type:'number',inputmode:'numeric',step:'1',min:'0','aria-label':`Set ${si+1} reps`,placeholder: String(sg.reps[si])});
+      const rIn = h('input',{className:'set-in',id:`${day.key}-${ex.id}-${si}-r`,type:'number',inputmode:'numeric',step:'1',min:'0','aria-label':`Set ${si+1} reps`,placeholder: amrap && si===sets-1 ? `${sg.reps[si]}+` : String(sg.reps[si])});
       if(cur.r!=null) rIn.value = cur.r;
       rIn.addEventListener('input',()=>{ setSetField(day.key, ex.id, si, 'r', rIn.value); scheduleNextPlan(); });
       // Rest comes after the last move of a superset round, not between the two moves.
@@ -1105,13 +1143,15 @@ function renderLiftSession(body, wk, day, sess, units) {
     body.appendChild(card);
   });
 
-  // Core
+  // Core (leg days)
+  if(hasCore(day.kind)) {
   const core = h('div',{className:`card${sess.coreDone?' checked':''}`});
   core.appendChild(h('div',{className:'card-fold static'},h('span',{className:'card-title'},`Core finisher · ${P.meta.coreMinutes} min`),h('button',{className:`set-check${sess.coreDone?' done':''}`,'aria-label':'Core done',onClick:()=>{const s=touchSession(day.key); s.coreDone=!s.coreDone; saveStore(); render();}},icon('check',18))));
   const cl = h('div',{className:'mini-list'});
-  coreFor(day.kind, wNum).forEach(c => { const fig = MOVES.figure(c.id, 'lavender'); cl.appendChild(h('div',{className:'mini-row core-row'}, fig ? h('div',{className:'mv-thumb'},fig) : null, h('div',{className:'core-text'},h('div',{className:'mini-top'},h('span',{className:'mini-name'},c.name),h('span',{className:'mini-dur'},c.target)),h('div',{className:'mini-note'},c.cue)))); });
+  coreFor(day.kind, wNum).forEach(c => { const fig = MOVES.figure(c.id, 'lavender', { units, small:true }); cl.appendChild(h('div',{className:'mini-row core-row'}, fig ? h('div',{className:'mv-thumb'},fig) : null, h('div',{className:'core-text'},h('div',{className:'mini-top'},h('span',{className:'mini-name'},c.name),h('span',{className:'mini-dur'},c.target)),h('div',{className:'mini-note'},c.cue)))); });
   core.appendChild(cl);
   body.appendChild(core);
+  }
 
   const nextBox = h('div',{className:'card next-plan',id:'next-plan'});
   body.appendChild(nextBox);
@@ -1132,7 +1172,7 @@ function renderNextPlan(box, wk, day, units) {
   const rows = []; let any = false;
   nextExs.forEach((ex, i) => {
     const same = todayExs[i] && todayExs[i].id === ex.id;
-    const src = same && sess.sets && hasLog(sess.sets[ex.id]) ? { cycle:store.settings.cycle, week:wNum, sets:sess.sets[ex.id].filter(x=>x&&(x.w!=null||x.r!=null)) } : lastLog(day.kind, ex.id, store.settings.cycle + (isLast?1:0), targetW);
+    const src = same && sess.sets && hasLog(sess.sets[ex.id]) ? { cycle:store.settings.cycle, week:wNum, amrap:amrapFor(wNum), sets:sess.sets[ex.id].filter(x=>x&&(x.w!=null||x.r!=null)) } : lastLog(day.kind, ex.id, store.settings.cycle + (isLast?1:0), targetW);
     if(src) any = true;
     const sg = suggestNext(ex, src, targetW);
     rows.push(h('div',{className:'mini-row'},h('span',{className:'mini-name'},h('span',{className:`sg-dot ${sg.kind}`}),ex.name, (todayExs[i] && todayExs[i].id!==ex.id) ? h('span',{className:'tag sm tint'},'New') : null),h('span',{className:`mini-dur sg-${sg.kind}`}, sg.kind==='new' ? 'find weight' : fmtSuggest(sg, units))));
@@ -1173,7 +1213,7 @@ function computeToday() {
   todayDowIdx = ((daysSinceStart % 7) + 7) % 7;
 }
 async function boot() {
-  try { P = await fetch('data/program.json?v=8').then(r => r.json()); }
+  try { P = await fetch('data/program.json?v=9').then(r => r.json()); }
   catch(e) { document.getElementById('app').textContent = 'Failed to load the program. Please reload.'; return; }
   WEEKS = P.meta.weeks;
   store = loadStore(); saveStore(); applyTheme();

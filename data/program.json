@@ -1,489 +1,1249 @@
 {
-  "meta": {
-    "weeks": 12,
-    "sessionMinutes": 30,
-    "warmupMinutes": 4,
-    "coreMinutes": 5,
-    "walkGoal": 5,
-    "tagline": "Kettlebells · Cardio · Walks",
-    "goal": "30 minutes, six days a week, at home. Moderate bells, clean reps, a healthy spine — and walk whenever you can."
+ "meta": {
+  "weeks": 12,
+  "sessionMinutes": 30,
+  "warmupMinutes": 4,
+  "coreMinutes": 6,
+  "walkGoal": 5,
+  "tagline": "Kettlebells · Cardio · Walks",
+  "goal": "30 minutes of weights, four days a week, in the garage on a mat. Two solid sets, then one to failure. Cardio twice a week, walks whenever you can."
+ },
+ "blocks": [
+  {
+   "id": 1,
+   "name": "Foundation",
+   "weeks": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "sets": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "amrap": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "reps": "10-12",
+   "rpe": "7-8",
+   "rest": "45s",
+   "focus": "Find your bells. Sets 1 and 2 stop at the target reps with 2 left in the tank. Set 3 is a max set: same bell, as many good reps as you can. It ends when form slips, not when you can't move.",
+   "tone": "sage"
   },
-  "blocks": [
+  {
+   "id": 2,
+   "name": "Build",
+   "weeks": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "sets": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "amrap": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "reps": "8-12",
+   "rpe": "8",
+   "rest": "60s",
+   "focus": "When sets 1 and 2 both hit 12 and your max set gets 14 or more, move up a bell and start again at 8. Otherwise add a rep.",
+   "tone": "gold"
+  },
+  {
+   "id": 3,
+   "name": "Strong",
+   "weeks": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "sets": [
+    3,
+    3,
+    3,
+    2
+   ],
+   "amrap": [
+    true,
+    true,
+    true,
+    false
+   ],
+   "reps": "8-10",
+   "rpe": "8",
+   "rest": "60s",
+   "focus": "Heavier bells where you have them. Max sets still end at the first ugly rep. Week 12 is 2 easy sets, no max set: recover, then start the next cycle.",
+   "tone": "rose"
+  }
+ ],
+ "warmup": [
+  {
+   "name": "March or jumping jacks",
+   "dur": "1:00",
+   "note": "Get warm before you touch a bell"
+  },
+  {
+   "name": "Cat-cow (on the mat)",
+   "dur": "×8",
+   "note": "Gentle, pain-free range only"
+  },
+  {
+   "name": "Hip hinge drill (hands on hips)",
+   "dur": "×10",
+   "note": "Push the hips back, flat back, stand tall"
+  },
+  {
+   "name": "Kettlebell halo, light",
+   "dur": "×5 each way",
+   "note": "Ribs down, slow circles around the head"
+  },
+  {
+   "name": "Glute bridge",
+   "dur": "×10",
+   "note": "Squeeze at the top"
+  },
+  {
+   "name": "First exercise, light bell",
+   "dur": "1 set",
+   "note": "Lightest bell, groove the pattern"
+  }
+ ],
+ "days": {
+  "squat": {
+   "name": "Legs · Squat",
+   "short": "Squat",
+   "muscles": "Quads · Glutes · Calves",
+   "tone": "rose",
+   "exercises": [
     {
-      "id": 1,
-      "name": "Foundation",
-      "weeks": [1, 2, 3, 4],
-      "sets": [2, 3, 3, 3],
-      "reps": "10-12",
-      "rpe": "6-7",
-      "rest": "45s",
-      "focus": "Learn the movements and find your bells. Everything smooth — finish every set feeling like you had 3-4 more reps. Week 1 is only 2 sets: the goal is just to show up four times.",
-      "tone": "sage"
+     "slot": "sq_main",
+     "pair": "A",
+     "variants": [
+      {
+       "id": "kb_goblet_squat",
+       "name": "Goblet Squat",
+       "equip": "KB",
+       "cue": "Hold the bell by the horns at your chest. Sit between your heels, chest tall, elbows inside the knees. Stand up through the whole foot.",
+       "alt": {
+        "id": "bw_squat",
+        "name": "Bodyweight Squat",
+        "equip": "BW",
+        "cue": "Arms out in front, same depth, same tall chest."
+       }
+      },
+      {
+       "id": "kb_goblet_squat_pause",
+       "name": "Goblet Squat, 2s pause",
+       "equip": "KB",
+       "cue": "Same squat, pause 2 seconds at the bottom. Stay tall — no slumping.",
+       "alt": {
+        "id": "kb_goblet_squat",
+        "name": "Goblet Squat",
+        "equip": "KB",
+        "cue": "Chest tall."
+       }
+      },
+      {
+       "id": "kb_goblet_squat",
+       "name": "Goblet Squat",
+       "equip": "KB",
+       "cue": "Your heaviest bell you can hold tall at your chest.",
+       "alt": {
+        "id": "bw_squat",
+        "name": "Bodyweight Squat",
+        "equip": "BW",
+        "cue": "Arms out in front, same depth, same tall chest."
+       }
+      }
+     ],
+     "anchor": true
     },
     {
-      "id": 2,
-      "name": "Build",
-      "weeks": [5, 6, 7, 8],
-      "sets": [3, 3, 3, 3],
-      "reps": "8-12",
-      "rpe": "7-8",
-      "rest": "60s",
-      "focus": "Add reps at the same bell until every set hits 12, then move up a bell and start again at 8. Two reps in the tank on every set.",
-      "tone": "gold"
+     "slot": "sq_bridge",
+     "pair": "A",
+     "variants": [
+      {
+       "id": "kb_glute_bridge",
+       "name": "Kettlebell Glute Bridge",
+       "equip": "KB",
+       "cue": "On your back on the mat, bell resting on your hips. Drive through the heels, squeeze the glutes, ribs down. Finish in a straight line from knees to shoulders — no arching.",
+       "alt": {
+        "id": "bw_glute_bridge",
+        "name": "Glute Bridge (no bell)",
+        "equip": "BW",
+        "cue": "Squeeze and hold 2s at the top."
+       }
+      },
+      {
+       "id": "kb_bridge_hold",
+       "name": "Glute Bridge, 3s hold",
+       "equip": "KB",
+       "cue": "Bell on the hips, hold 3 seconds at the top every rep. Straight line knees to shoulders.",
+       "alt": {
+        "id": "bw_glute_bridge",
+        "name": "Glute Bridge (no bell)",
+        "equip": "BW",
+        "cue": "Squeeze and hold 2s at the top."
+       }
+      },
+      {
+       "id": "bw_sl_bridge",
+       "name": "Single-Leg Glute Bridge",
+       "equip": "BW",
+       "cue": "One foot planted, other leg straight up. Hips stay level as you lift — no twisting.",
+       "perSide": true,
+       "alt": {
+        "id": "kb_glute_bridge",
+        "name": "Kettlebell Glute Bridge",
+        "equip": "KB",
+        "cue": "Bell on hips, drive through heels."
+       }
+      }
+     ]
     },
     {
-      "id": 3,
-      "name": "Strong",
-      "weeks": [9, 10, 11, 12],
-      "sets": [3, 3, 3, 2],
-      "reps": "8-10",
-      "rpe": "7-8",
-      "rest": "60s",
-      "focus": "Heavier bells where you have them, never a grind. If you have to hold your breath and brace hard, it's too heavy. Week 12 drops to 2 sets — enjoy it, then start the next cycle.",
-      "tone": "rose"
+     "slot": "sq_single",
+     "pair": "B",
+     "variants": [
+      {
+       "id": "kb_reverse_lunge",
+       "name": "Goblet Reverse Lunge",
+       "equip": "KB",
+       "cue": "Step back, back knee kisses the mat, front shin fairly vertical. Both knees end near 90°. Torso tall.",
+       "perSide": true,
+       "alt": {
+        "id": "kb_split_squat",
+        "name": "Goblet Split Squat",
+        "equip": "KB",
+        "cue": "Feet stay put — drop straight down and up.",
+        "perSide": true
+       }
+      },
+      {
+       "id": "kb_split_squat",
+       "name": "Goblet Split Squat",
+       "equip": "KB",
+       "cue": "Long stance, feet stay put. Drop straight down until the back knee touches the mat, push up through the front foot. Fingertips on the wall if balance is off.",
+       "perSide": true,
+       "alt": {
+        "id": "kb_reverse_lunge",
+        "name": "Goblet Reverse Lunge",
+        "equip": "KB",
+        "cue": "Step back, knee kisses the mat.",
+        "perSide": true
+       }
+      },
+      {
+       "id": "kb_reverse_lunge_pause",
+       "name": "Goblet Reverse Lunge, 2s pause",
+       "equip": "KB",
+       "cue": "Pause 2 seconds with the back knee just off the mat.",
+       "perSide": true,
+       "alt": {
+        "id": "kb_split_squat",
+        "name": "Goblet Split Squat",
+        "equip": "KB",
+        "cue": "Feet stay put — drop straight down and up.",
+        "perSide": true
+       }
+      }
+     ]
+    },
+    {
+     "slot": "sq_calf",
+     "pair": "B",
+     "variants": [
+      {
+       "id": "kb_calf_raise",
+       "name": "Kettlebell Calf Raise",
+       "equip": "KB",
+       "cue": "Bell in one hand, other hand on the wall. Up onto the toes as high as you can, pause 1s, lower slow.",
+       "reps": "12-15",
+       "alt": {
+        "id": "bw_calf_raise",
+        "name": "Calf Raise (no bell)",
+        "equip": "BW",
+        "cue": "Slow down, pause at the top.",
+        "reps": "15-20"
+       }
+      },
+      {
+       "id": "kb_sl_calf_raise",
+       "name": "Single-Leg Calf Raise",
+       "equip": "KB",
+       "cue": "Bell in the same-side hand, other hand on the wall. All the way up, all the way down.",
+       "reps": "10-15",
+       "perSide": true,
+       "alt": {
+        "id": "kb_calf_raise",
+        "name": "Kettlebell Calf Raise",
+        "equip": "KB",
+        "cue": "Both feet, pause at the top.",
+        "reps": "12-15"
+       }
+      },
+      {
+       "id": "kb_calf_raise",
+       "name": "Kettlebell Calf Raise",
+       "equip": "KB",
+       "cue": "Heavier bell, same slow tempo. Pause at the top every rep.",
+       "reps": "12-15",
+       "alt": {
+        "id": "bw_calf_raise",
+        "name": "Calf Raise (no bell)",
+        "equip": "BW",
+        "cue": "Slow down, pause at the top.",
+        "reps": "15-20"
+       }
+      }
+     ]
     }
-  ],
-  "warmup": [
-    { "name": "March or jumping jacks", "dur": "1:00", "note": "Get warm before you touch a bell" },
-    { "name": "Cat-cow", "dur": "×8", "note": "Gentle, pain-free range only" },
-    { "name": "Hip hinge drill (hands on hips)", "dur": "×10", "note": "Push the hips back, flat back, stand tall" },
-    { "name": "Kettlebell halo, light", "dur": "×5 each way", "note": "Ribs down, slow circles around the head" },
-    { "name": "Glute bridge", "dur": "×10", "note": "Squeeze at the top" },
-    { "name": "First exercise, light bell", "dur": "1 set", "note": "Lightest bell, groove the pattern" }
-  ],
-  "days": {
-    "squat": {
-      "name": "Legs · Squat",
-      "short": "Squat",
-      "muscles": "Quads · Glutes · Calves",
-      "tone": "rose",
-      "exercises": [
-        {
-          "slot": "sq_main", "pair": "A", "anchor": true,
-          "variants": [
-            {
-              "id": "kb_goblet_squat", "name": "Goblet Squat", "equip": "KB",
-              "cue": "Hold the bell by the horns at your chest. Sit between your heels, chest tall, elbows inside the knees. Stand up through the whole foot.",
-              "alt": { "id": "kb_box_squat", "name": "Goblet Box Squat (to a chair)", "equip": "KB", "cue": "Sit back to a chair, touch, stand. Same depth every rep." }
-            },
-            {
-              "id": "kb_goblet_squat_pause", "name": "Goblet Squat, 2s pause", "equip": "KB",
-              "cue": "Same squat, but pause 2 seconds at the bottom. Stay tall — no slumping in the hole.",
-              "alt": { "id": "kb_goblet_squat", "name": "Goblet Squat", "equip": "KB", "cue": "Chest tall, elbows inside the knees." }
-            },
-            {
-              "id": "kb_goblet_squat", "name": "Goblet Squat", "equip": "KB",
-              "cue": "Your heaviest bell you can hold tall at your chest. Sit between your heels, stand up through the whole foot.",
-              "alt": { "id": "kb_box_squat", "name": "Goblet Box Squat (to a chair)", "equip": "KB", "cue": "Sit back to a chair, touch, stand." }
-            }
-          ]
-        },
-        {
-          "slot": "sq_bridge", "pair": "A",
-          "variants": [
-            {
-              "id": "kb_glute_bridge", "name": "Kettlebell Glute Bridge", "equip": "KB",
-              "cue": "On your back, bell resting on your hips. Drive through the heels, squeeze the glutes, ribs down — no arching at the top.",
-              "alt": { "id": "bw_glute_bridge", "name": "Glute Bridge (no bell)", "equip": "BW", "cue": "Squeeze and hold 2s at the top." }
-            },
-            {
-              "id": "kb_hip_thrust", "name": "Kettlebell Hip Thrust (back on couch)", "equip": "KB",
-              "cue": "Shoulder blades on the couch edge, bell on the hips. Chin tucked, ribs down, finish with the glutes not the low back.",
-              "alt": { "id": "kb_glute_bridge", "name": "Kettlebell Glute Bridge", "equip": "KB", "cue": "Bell on hips, drive through heels." }
-            },
-            {
-              "id": "bw_sl_bridge", "name": "Single-Leg Glute Bridge", "equip": "BW", "perSide": true,
-              "cue": "One foot planted, other knee to chest. Hips stay level as you lift — no twisting.",
-              "alt": { "id": "kb_glute_bridge", "name": "Kettlebell Glute Bridge", "equip": "KB", "cue": "Bell on hips, drive through heels." }
-            }
-          ]
-        },
-        {
-          "slot": "sq_single", "pair": "B",
-          "variants": [
-            {
-              "id": "kb_reverse_lunge", "name": "Goblet Reverse Lunge", "equip": "KB", "perSide": true,
-              "cue": "Step back, back knee kisses the floor, front shin stays fairly vertical. Torso tall the whole way.",
-              "alt": { "id": "kb_split_squat", "name": "Goblet Split Squat", "equip": "KB", "perSide": true, "cue": "Feet stay put — just drop straight down and up." }
-            },
-            {
-              "id": "kb_split_squat", "name": "Goblet Split Squat", "equip": "KB", "perSide": true,
-              "cue": "Long stance, feet stay put. Drop straight down, back knee to the floor, push up through the front foot.",
-              "alt": { "id": "kb_reverse_lunge", "name": "Goblet Reverse Lunge", "equip": "KB", "perSide": true, "cue": "Step back, knee kisses the floor." }
-            },
-            {
-              "id": "kb_step_up", "name": "Kettlebell Step-Up (stairs or sturdy step)", "equip": "KB", "perSide": true,
-              "cue": "Bell in the hand on the side that's stepping up, or goblet. Push through the top foot — don't bounce off the bottom one.",
-              "alt": { "id": "kb_split_squat", "name": "Goblet Split Squat", "equip": "KB", "perSide": true, "cue": "Drop straight down and up." }
-            }
-          ]
-        },
-        {
-          "slot": "sq_calf", "pair": "B",
-          "variants": [
-            {
-              "id": "kb_calf_raise", "name": "Kettlebell Calf Raise", "equip": "KB", "reps": "12-15",
-              "cue": "Bell in one hand, other hand on the wall. Up on the toes, pause 1s, lower slow.",
-              "alt": { "id": "bw_calf_raise", "name": "Calf Raise (no bell)", "equip": "BW", "reps": "15-20", "cue": "Slow down, pause at the top." }
-            },
-            {
-              "id": "kb_sl_calf_raise", "name": "Single-Leg Calf Raise (stair edge)", "equip": "KB", "reps": "10-15", "perSide": true,
-              "cue": "Heel off the stair edge, bell in the same-side hand, hold the rail. Full stretch at the bottom.",
-              "alt": { "id": "kb_calf_raise", "name": "Kettlebell Calf Raise", "equip": "KB", "reps": "12-15", "cue": "Up on the toes, pause, lower slow." }
-            },
-            {
-              "id": "kb_calf_raise", "name": "Kettlebell Calf Raise", "equip": "KB", "reps": "12-15",
-              "cue": "Heavier bell, same slow tempo. Pause at the top every rep.",
-              "alt": { "id": "bw_calf_raise", "name": "Calf Raise (no bell)", "equip": "BW", "reps": "15-20", "cue": "Slow down, pause at the top." }
-            }
-          ]
-        }
-      ]
+   ],
+   "core": true
+  },
+  "press": {
+   "name": "Upper · Press",
+   "short": "Press",
+   "muscles": "Chest · Shoulders · Back · Arms",
+   "tone": "sky",
+   "exercises": [
+    {
+     "slot": "pr_floor",
+     "pair": "A",
+     "variants": [
+      {
+       "id": "kb_floor_press",
+       "name": "Single-Arm Floor Press",
+       "equip": "KB",
+       "cue": "On your back on the mat, knees bent. Lower until the upper arm rests on the mat, elbow about 45° from your side, then press straight up over the shoulder.",
+       "perSide": true,
+       "alt": {
+        "id": "bw_knee_pushup",
+        "name": "Knee Push-Up",
+        "equip": "BW",
+        "cue": "Straight line knees to head, chest to the mat."
+       }
+      }
+     ],
+     "anchor": true
     },
-    "press": {
-      "name": "Upper · Press",
-      "short": "Press",
-      "muscles": "Chest · Shoulders · Back · Triceps",
-      "tone": "sky",
-      "exercises": [
-        {
-          "slot": "pr_floor", "pair": "A", "anchor": true,
-          "variants": [
-            {
-              "id": "kb_floor_press", "name": "Single-Arm Floor Press", "equip": "KB", "perSide": true,
-              "cue": "On your back, knees bent. Elbow touches the floor at about 45°, then press straight up. Free hand flat on the floor.",
-              "alt": { "id": "bw_incline_pushup", "name": "Incline Push-Up (counter or couch)", "equip": "BW", "cue": "Body in one line, chest to the edge." }
-            }
-          ]
-        },
-        {
-          "slot": "pr_row", "pair": "A",
-          "variants": [
-            {
-              "id": "kb_row", "name": "Single-Arm Row (hand on chair)", "equip": "KB", "perSide": true,
-              "cue": "Free hand on a chair, flat back. Pull the bell to your hip pocket, pause, lower slow. No twisting.",
-              "alt": { "id": "kb_row_kneel", "name": "Kneeling Row (knee + hand on couch)", "equip": "KB", "perSide": true, "cue": "Most supported version. Pull to the hip." }
-            },
-            {
-              "id": "kb_row_pause", "name": "Single-Arm Row, 2s squeeze", "equip": "KB", "perSide": true,
-              "cue": "Same row, hold the top for 2 seconds. Shoulder blade back and down.",
-              "alt": { "id": "kb_row_kneel", "name": "Kneeling Row (knee + hand on couch)", "equip": "KB", "perSide": true, "cue": "Most supported version." }
-            },
-            {
-              "id": "kb_row", "name": "Single-Arm Row (hand on chair)", "equip": "KB", "perSide": true,
-              "cue": "Heavier bell, same flat back. If your torso starts to twist, the bell is too heavy.",
-              "alt": { "id": "kb_row_kneel", "name": "Kneeling Row (knee + hand on couch)", "equip": "KB", "perSide": true, "cue": "Most supported version." }
-            }
-          ]
-        },
-        {
-          "slot": "pr_overhead", "pair": "B",
-          "variants": [
-            {
-              "id": "kb_hk_press", "name": "Half-Kneeling Press", "equip": "KB", "perSide": true,
-              "cue": "Down on the knee on the same side as the bell. Squeeze that glute, ribs down, press up and slightly back. Light.",
-              "spine": "Half-kneeling locks the pelvis so the low back can't arch. If it does, use a lighter bell.",
-              "alt": { "id": "kb_seated_press", "name": "Seated Press (back against wall)", "equip": "KB", "perSide": true, "cue": "Sit on the floor, back flat to the wall, press." }
-            },
-            {
-              "id": "kb_bottoms_up_press", "name": "Bottoms-Up Press (half-kneeling)", "equip": "KB", "perSide": true,
-              "cue": "Lightest bell, held upside-down by the handle. Grip hard and press slow. It's a shoulder-stability drill, not a strength test.",
-              "spine": "Very light by design. If the bell tips, reset — don't chase it.",
-              "alt": { "id": "kb_hk_press", "name": "Half-Kneeling Press", "equip": "KB", "perSide": true, "cue": "Glute squeezed, ribs down." }
-            },
-            {
-              "id": "kb_hk_press", "name": "Half-Kneeling Press", "equip": "KB", "perSide": true,
-              "cue": "Glute squeezed, ribs down, press up and slightly back. Move up a bell only if your back stays quiet.",
-              "spine": "Overhead work loads the spine — keep it moderate and stay tall.",
-              "alt": { "id": "kb_seated_press", "name": "Seated Press (back against wall)", "equip": "KB", "perSide": true, "cue": "Sit on the floor, back flat to the wall, press." }
-            }
-          ]
-        },
-        {
-          "slot": "pr_triceps", "pair": "B",
-          "variants": [
-            {
-              "id": "bw_incline_pushup", "name": "Incline Push-Up (counter or couch)", "equip": "BW",
-              "cue": "Hands on the edge, body in one straight line. Chest to the edge, elbows at 45°. Lower the incline as it gets easy.",
-              "alt": { "id": "bw_knee_pushup", "name": "Knee Push-Up", "equip": "BW", "cue": "Straight line from knees to head." }
-            },
-            {
-              "id": "kb_floor_skull", "name": "Floor Triceps Extension", "equip": "KB", "reps": "10-15",
-              "cue": "On your back, bell held by the horns above your chest. Bend only at the elbows, lower behind your head, extend.",
-              "alt": { "id": "bw_incline_pushup", "name": "Incline Push-Up (counter or couch)", "equip": "BW", "cue": "Body in one line, chest to the edge." }
-            },
-            {
-              "id": "bw_pushup", "name": "Push-Up", "equip": "BW",
-              "cue": "Floor push-up, body in one line, squeeze glutes. Go back to the incline if your hips sag.",
-              "alt": { "id": "bw_incline_pushup", "name": "Incline Push-Up (counter or couch)", "equip": "BW", "cue": "Body in one line, chest to the edge." }
-            }
-          ]
-        }
-      ]
+    {
+     "slot": "pr_row",
+     "pair": "A",
+     "variants": [
+      {
+       "id": "kb_row_knee",
+       "name": "Single-Arm Row (hand on knee)",
+       "equip": "KB",
+       "cue": "Staggered stance, free hand braced on the front knee (or a waist-high shelf). Flat back, hinge about 45°. Pull the bell to your hip pocket, pause, lower slow. No twisting.",
+       "perSide": true,
+       "alt": {
+        "id": "kb_row_3pt",
+        "name": "Three-Point Row (on the mat)",
+        "equip": "KB",
+        "cue": "Both knees and one hand on the mat — fully supported. Row to the hip.",
+        "perSide": true
+       }
+      },
+      {
+       "id": "kb_row_3pt",
+       "name": "Three-Point Row (on the mat)",
+       "equip": "KB",
+       "cue": "Both knees and your free hand on the mat, back flat like a table. Row the bell from under your shoulder to your hip. The most back-friendly row there is.",
+       "perSide": true,
+       "alt": {
+        "id": "kb_row_knee",
+        "name": "Single-Arm Row (hand on knee)",
+        "equip": "KB",
+        "cue": "Hand on the front knee, flat back.",
+        "perSide": true
+       }
+      },
+      {
+       "id": "kb_row_knee",
+       "name": "Single-Arm Row (hand on knee)",
+       "equip": "KB",
+       "cue": "Heavier bell, same flat back. If your torso starts to twist, it's too heavy.",
+       "perSide": true,
+       "alt": {
+        "id": "kb_row_3pt",
+        "name": "Three-Point Row (on the mat)",
+        "equip": "KB",
+        "cue": "Both knees and one hand on the mat — fully supported. Row to the hip.",
+        "perSide": true
+       }
+      }
+     ]
     },
-    "hinge": {
-      "name": "Legs · Hinge",
-      "short": "Hinge",
-      "muscles": "Glutes · Hamstrings · Hips",
-      "tone": "gold",
-      "exercises": [
-        {
-          "slot": "hi_main", "pair": "A", "anchor": true,
-          "variants": [
-            {
-              "id": "kb_deadlift", "name": "Kettlebell Deadlift", "equip": "KB",
-              "cue": "Bell between your feet. Push the hips back, flat back, grab the handle, stand up by squeezing the glutes. Set it down the same way.",
-              "spine": "This is the hinge you build everything else on. If the bell's too low, stand it on a step or a book.",
-              "alt": { "id": "kb_glute_bridge", "name": "Kettlebell Glute Bridge", "equip": "KB", "cue": "Bell on hips, drive through heels." }
-            },
-            {
-              "id": "kb_rdl", "name": "Kettlebell Romanian Deadlift", "equip": "KB",
-              "cue": "Start standing. Soft knees, push the hips back until you feel the hamstrings, then stand. The bell stays close to your legs.",
-              "spine": "Stop where your back would start to round — that's your range, not the floor.",
-              "alt": { "id": "kb_deadlift", "name": "Kettlebell Deadlift", "equip": "KB", "cue": "From the floor, flat back, stand tall." }
-            },
-            {
-              "id": "kb_staggered_rdl", "name": "Staggered-Stance RDL", "equip": "KB", "perSide": true,
-              "cue": "Back foot's toes for balance, most weight on the front leg. Bell in both hands, hinge over the front leg.",
-              "spine": "Moderate bell. Hips stay square to the floor.",
-              "alt": { "id": "kb_rdl", "name": "Kettlebell Romanian Deadlift", "equip": "KB", "cue": "Hips back, bell close, stand." }
-            }
-          ]
-        },
-        {
-          "slot": "hi_lateral", "pair": "A",
-          "variants": [
-            {
-              "id": "kb_lateral_lunge", "name": "Goblet Lateral Lunge", "equip": "KB", "perSide": true,
-              "cue": "Wide step to the side, sit into that hip, other leg straight. Chest up, push back to the middle.",
-              "alt": { "id": "kb_goblet_squat", "name": "Goblet Squat", "equip": "KB", "cue": "Chest tall, elbows inside the knees." }
-            },
-            {
-              "id": "kb_suitcase_lunge", "name": "Suitcase Reverse Lunge", "equip": "KB", "perSide": true,
-              "cue": "Bell in one hand like a suitcase. Step back and lunge without leaning toward the bell — that's the core work.",
-              "alt": { "id": "kb_reverse_lunge", "name": "Goblet Reverse Lunge", "equip": "KB", "perSide": true, "cue": "Step back, knee kisses the floor." }
-            },
-            {
-              "id": "kb_lateral_lunge", "name": "Goblet Lateral Lunge", "equip": "KB", "perSide": true,
-              "cue": "Heavier bell, deeper sit. Keep the planted foot flat.",
-              "alt": { "id": "kb_goblet_squat", "name": "Goblet Squat", "equip": "KB", "cue": "Chest tall, elbows inside the knees." }
-            }
-          ]
-        },
-        {
-          "slot": "hi_swing", "pair": "B",
-          "variants": [
-            {
-              "id": "kb_deadlift_fast", "name": "Deadlift to Swing Drill", "equip": "KB", "reps": "10",
-              "cue": "Deadlift the bell, then stand up fast and snappy so it floats a few inches. This is how you learn the swing.",
-              "spine": "Power comes from the hips, not the arms or low back. Flat back the whole time.",
-              "alt": { "id": "kb_deadlift", "name": "Kettlebell Deadlift", "equip": "KB", "cue": "Flat back, stand tall." }
-            },
-            {
-              "id": "kb_swing", "name": "Two-Hand Swing", "equip": "KB", "reps": "12-15",
-              "cue": "Hike the bell back between your legs, snap the hips forward, let it float to chest height. Plank at the top, hinge — don't squat — at the bottom.",
-              "spine": "Stop the set the moment your back takes over from your hips. Moderate bell.",
-              "alt": { "id": "kb_deadlift_fast", "name": "Deadlift to Swing Drill", "equip": "KB", "reps": "10", "cue": "Fast stand, bell floats a few inches." }
-            },
-            {
-              "id": "kb_swing", "name": "Two-Hand Swing", "equip": "KB", "reps": "15-20",
-              "cue": "Crisp swings, every rep the same height. Breathe out sharp at the top.",
-              "spine": "Same bell or one up — power from the hips only.",
-              "alt": { "id": "kb_deadlift_fast", "name": "Deadlift to Swing Drill", "equip": "KB", "reps": "10", "cue": "Fast stand, bell floats a few inches." }
-            }
-          ]
-        },
-        {
-          "slot": "hi_single", "pair": "B",
-          "variants": [
-            {
-              "id": "kb_sl_rdl", "name": "Supported Single-Leg RDL", "equip": "KB", "perSide": true,
-              "cue": "Free hand on the wall. Bell in the opposite hand, hinge on one leg, back leg reaches long. Hips square.",
-              "alt": { "id": "bw_sl_bridge", "name": "Single-Leg Glute Bridge", "equip": "BW", "perSide": true, "cue": "Hips level, no twisting." }
-            },
-            {
-              "id": "kb_hip_thrust", "name": "Kettlebell Hip Thrust (back on couch)", "equip": "KB",
-              "cue": "Shoulder blades on the couch, bell on the hips. Chin tucked, ribs down, finish with the glutes.",
-              "alt": { "id": "kb_glute_bridge", "name": "Kettlebell Glute Bridge", "equip": "KB", "cue": "Bell on hips, drive through heels." }
-            },
-            {
-              "id": "kb_sl_rdl", "name": "Supported Single-Leg RDL", "equip": "KB", "perSide": true,
-              "cue": "Fingertips on the wall only. Slow down, slow up.",
-              "alt": { "id": "bw_sl_bridge", "name": "Single-Leg Glute Bridge", "equip": "BW", "perSide": true, "cue": "Hips level, no twisting." }
-            }
-          ]
-        }
-      ]
+    {
+     "slot": "pr_overhead",
+     "pair": "B",
+     "variants": [
+      {
+       "id": "kb_hk_press",
+       "name": "Half-Kneeling Press",
+       "equip": "KB",
+       "cue": "Kneel on the mat on the same side as the bell. Squeeze that glute, ribs down, press up until the biceps is by your ear. Light.",
+       "perSide": true,
+       "spine": "Half-kneeling locks the pelvis so the low back can't arch. If it does, use a lighter bell.",
+       "alt": {
+        "id": "kb_tk_press",
+        "name": "Tall-Kneeling Press",
+        "equip": "KB",
+        "cue": "Both knees on the mat, glutes tight, press.",
+        "perSide": true
+       }
+      },
+      {
+       "id": "kb_bottoms_up_press",
+       "name": "Bottoms-Up Press (half-kneeling)",
+       "equip": "KB",
+       "cue": "Lightest bell held upside-down by the handle. Grip hard and press slow. A shoulder-stability drill, not a strength test.",
+       "perSide": true,
+       "spine": "Very light by design. If the bell tips, reset — don't chase it.",
+       "alt": {
+        "id": "kb_hk_press",
+        "name": "Half-Kneeling Press",
+        "equip": "KB",
+        "cue": "Glute squeezed, ribs down.",
+        "perSide": true
+       }
+      },
+      {
+       "id": "kb_hk_press",
+       "name": "Half-Kneeling Press",
+       "equip": "KB",
+       "cue": "Glute squeezed, ribs down. Move up a bell only if your back stays quiet.",
+       "perSide": true,
+       "spine": "Half-kneeling locks the pelvis so the low back can't arch. If it does, use a lighter bell.",
+       "alt": {
+        "id": "kb_tk_press",
+        "name": "Tall-Kneeling Press",
+        "equip": "KB",
+        "cue": "Both knees on the mat, glutes tight, press.",
+        "perSide": true
+       }
+      }
+     ]
     },
-    "pull": {
-      "name": "Upper · Pull",
-      "short": "Pull",
-      "muscles": "Back · Rear Shoulders · Arms",
-      "tone": "lavender",
-      "exercises": [
-        {
-          "slot": "pu_row", "pair": "A", "anchor": true,
-          "variants": [
-            {
-              "id": "kb_row", "name": "Single-Arm Row (hand on chair)", "equip": "KB", "perSide": true,
-              "cue": "Free hand on a chair, flat back. Pull the bell to your hip pocket, pause, lower slow. No twisting.",
-              "alt": { "id": "kb_row_kneel", "name": "Kneeling Row (knee + hand on couch)", "equip": "KB", "perSide": true, "cue": "Most supported version. Pull to the hip." }
-            }
-          ]
-        },
-        {
-          "slot": "pu_push", "pair": "A",
-          "variants": [
-            {
-              "id": "kb_floor_press", "name": "Single-Arm Floor Press", "equip": "KB", "perSide": true,
-              "cue": "Elbow touches the floor at 45°, press straight up. Free hand flat on the floor.",
-              "alt": { "id": "bw_incline_pushup", "name": "Incline Push-Up (counter or couch)", "equip": "BW", "cue": "Body in one line, chest to the edge." }
-            },
-            {
-              "id": "bw_incline_pushup", "name": "Incline Push-Up (counter or couch)", "equip": "BW",
-              "cue": "Hands on the edge, body in one straight line. Lower the incline as it gets easy.",
-              "alt": { "id": "kb_floor_press", "name": "Single-Arm Floor Press", "equip": "KB", "perSide": true, "cue": "Elbow to the floor at 45°, press up." }
-            },
-            {
-              "id": "kb_floor_press", "name": "Single-Arm Floor Press", "equip": "KB", "perSide": true,
-              "cue": "Heavier bell, 1s pause with the elbow on the floor.",
-              "alt": { "id": "bw_pushup", "name": "Push-Up", "equip": "BW", "cue": "Body in one line, glutes squeezed." }
-            }
-          ]
-        },
-        {
-          "slot": "pu_rear", "pair": "B",
-          "variants": [
-            {
-              "id": "kb_rear_raise", "name": "Single-Arm Rear-Delt Raise (hand on chair)", "equip": "KB", "reps": "12-15", "perSide": true,
-              "cue": "Lightest bell. Same position as the row, but swing the arm out wide with a soft elbow. Shoulder-height, no higher.",
-              "alt": { "id": "kb_halo", "name": "Kettlebell Halo", "equip": "KB", "reps": "8", "cue": "Slow circles around the head, ribs down." }
-            },
-            {
-              "id": "kb_halo", "name": "Kettlebell Halo", "equip": "KB", "reps": "8",
-              "cue": "Bell upside-down by the horns. Slow circle around your head, close to the neck. Ribs down, glutes on — no arching. Reps are each way.",
-              "alt": { "id": "kb_rear_raise", "name": "Single-Arm Rear-Delt Raise", "equip": "KB", "reps": "12-15", "perSide": true, "cue": "Arm out wide, shoulder height." }
-            },
-            {
-              "id": "kb_high_pull", "name": "Single-Arm High Pull (hand on chair)", "equip": "KB", "perSide": true,
-              "cue": "Row position, but pull the elbow up and out toward your ear. Upper back and rear shoulder.",
-              "alt": { "id": "kb_rear_raise", "name": "Single-Arm Rear-Delt Raise", "equip": "KB", "reps": "12-15", "perSide": true, "cue": "Arm out wide, shoulder height." }
-            }
-          ]
-        },
-        {
-          "slot": "pu_arms", "pair": "B",
-          "variants": [
-            {
-              "id": "kb_curl", "name": "Two-Hand Kettlebell Curl (on the horns)", "equip": "KB", "reps": "10-15",
-              "cue": "Hold the horns, elbows pinned to your sides. Curl up, squeeze, lower slow. No leaning back.",
-              "alt": { "id": "kb_hammer_curl", "name": "Single-Arm Hammer Curl", "equip": "KB", "perSide": true, "cue": "Grip the handle, thumb up, elbow still." }
-            },
-            {
-              "id": "kb_hammer_curl", "name": "Single-Arm Hammer Curl", "equip": "KB", "reps": "10-15", "perSide": true,
-              "cue": "Grip the handle with your thumb up. Elbow stays still, slow on the way down.",
-              "alt": { "id": "kb_curl", "name": "Two-Hand Kettlebell Curl", "equip": "KB", "reps": "10-15", "cue": "Hold the horns, elbows pinned." }
-            },
-            {
-              "id": "kb_curl", "name": "Two-Hand Kettlebell Curl (on the horns)", "equip": "KB", "reps": "10-15",
-              "cue": "Heavier bell, 2 seconds down every rep.",
-              "alt": { "id": "kb_floor_skull", "name": "Floor Triceps Extension", "equip": "KB", "reps": "10-15", "cue": "Bend only at the elbows." }
-            }
-          ]
-        }
-      ]
+    {
+     "slot": "pr_pushup",
+     "pair": "B",
+     "variants": [
+      {
+       "id": "bw_knee_pushup",
+       "name": "Knee Push-Up",
+       "equip": "BW",
+       "cue": "Knees on the mat, straight line from knees to head. Lower until your chest is a fist off the mat, elbows about 45° from your sides.",
+       "alt": {
+        "id": "bw_pushup",
+        "name": "Push-Up",
+        "equip": "BW",
+        "cue": "Full push-up, glutes squeezed."
+       }
+      },
+      {
+       "id": "bw_knee_pushup_slow",
+       "name": "Knee Push-Up, 3s down",
+       "equip": "BW",
+       "cue": "Same push-up, three seconds on the way down. Chest a fist off the mat.",
+       "alt": {
+        "id": "bw_knee_pushup",
+        "name": "Knee Push-Up",
+        "equip": "BW",
+        "cue": "Normal tempo."
+       }
+      },
+      {
+       "id": "bw_pushup",
+       "name": "Push-Up",
+       "equip": "BW",
+       "cue": "Toes and hands, body in one line, squeeze the glutes. Drop back to knees the moment your hips sag — those reps still count.",
+       "alt": {
+        "id": "bw_knee_pushup",
+        "name": "Knee Push-Up",
+        "equip": "BW",
+        "cue": "Straight line knees to head."
+       }
+      }
+     ]
     },
-    "easy": {
-      "name": "Easy Cardio",
-      "short": "Easy",
-      "muscles": "30 min · steady, conversational",
-      "tone": "sage",
-      "intensity": "easy",
-      "options": [
-        { "id": "brisk_walk", "name": "Brisk walk", "dur": "30 min", "note": "Outside, with Parker in the stroller, or a treadmill. Fast enough that talking takes some effort." },
-        { "id": "fp_cycling", "name": "Apple Fitness+ Cycling (low intensity)", "dur": "20-30 min", "note": "Easiest on the spine. Stay in Zone 2 even when the trainer pushes." },
-        { "id": "hill_walk", "name": "Hill or incline walk", "dur": "30 min", "note": "Find a hill, or crank the treadmill incline. Big heart rate, zero impact." },
-        { "id": "easy_jog", "name": "Easy jog / walk-jog", "dur": "25-30 min", "note": "Jog at a pace you could talk through. Walk whenever you need to." }
-      ],
-      "cooldown": { "name": "Stretch: hips, hamstrings, calves", "dur": "3-5 min", "note": "Optional. No deep backbends." }
+    {
+     "slot": "pr_triceps",
+     "pair": "C",
+     "variants": [
+      {
+       "id": "kb_floor_skull",
+       "name": "Floor Triceps Extension",
+       "equip": "KB",
+       "cue": "On your back on the mat, bell held by the horns above your chest. Upper arms stay still and vertical; bend only the elbows, lowering the bell toward your forehead, then extend.",
+       "reps": "10-15",
+       "alt": {
+        "id": "bw_close_pushup",
+        "name": "Close-Grip Knee Push-Up",
+        "equip": "BW",
+        "cue": "Hands under the shoulders, elbows brush your ribs."
+       }
+      },
+      {
+       "id": "kb_tk_overhead_ext",
+       "name": "Tall-Kneeling Overhead Triceps Extension",
+       "equip": "KB",
+       "cue": "Both knees on the mat, glutes tight, ribs down. Bell by the horns behind your head, elbows pointing up. Extend until the arms are straight.",
+       "reps": "10-15",
+       "spine": "Ribs stay down — if your low back arches to get the bell up, use the floor version.",
+       "alt": {
+        "id": "kb_floor_skull",
+        "name": "Floor Triceps Extension",
+        "equip": "KB",
+        "cue": "Lying on the mat, elbows still.",
+        "reps": "10-15"
+       }
+      },
+      {
+       "id": "kb_floor_skull",
+       "name": "Floor Triceps Extension",
+       "equip": "KB",
+       "cue": "On your back on the mat, bell held by the horns above your chest. Upper arms stay still and vertical; bend only the elbows, lowering the bell toward your forehead, then extend.",
+       "reps": "10-15",
+       "alt": {
+        "id": "bw_close_pushup",
+        "name": "Close-Grip Knee Push-Up",
+        "equip": "BW",
+        "cue": "Hands under the shoulders, elbows brush your ribs."
+       }
+      }
+     ]
     },
-    "intervals": {
-      "name": "Interval Cardio",
-      "short": "Intervals",
-      "muscles": "30 min · harder efforts with recovery",
-      "tone": "apricot",
-      "intensity": "hard",
-      "options": [
-        { "id": "kb_swing_emom", "name": "Swing EMOM", "dur": "5 + 15 + 5 min", "note": "5 min walk to warm up. Then every minute on the minute for 15 min: 10-15 two-hand swings, rest the rest of the minute. 5 min easy walk to finish." },
-        { "id": "fp_hiit", "name": "Apple Fitness+ HIIT (low-impact)", "dur": "20 min", "note": "Pick the low-impact modifier. Skip anything with sit-ups or twisting under load. Add a 5-min walk after." },
-        { "id": "walk_run", "name": "Run / walk intervals", "dur": "30 min", "note": "5 min walk, then 8 rounds of 1 min run (Zone 3-4) + 1:30 walk, then 5 min walk." },
-        { "id": "kb_circuit", "name": "Kettlebell circuit", "dur": "20 min", "note": "5 rounds: 10 swings, 8 goblet squats, 30s march in place, 30s rest. Moderate bell. Walk 5 min after." },
-        { "id": "fp_cycling_hiit", "name": "Apple Fitness+ Cycling or Rowing intervals", "dur": "20-30 min", "note": "Row only with a tall neutral back. Cycling is the safer pick on stiff days." }
-      ],
-      "cooldown": { "name": "Easy walk + stretch", "dur": "3-5 min", "note": "Bring the heart rate down before you stop." }
-    },
-    "rest": {
-      "name": "Rest",
-      "note": "Full day off from training. Still go for a walk if you can — every walk counts.",
-      "tone": "gray"
+    {
+     "slot": "pr_biceps",
+     "pair": "C",
+     "variants": [
+      {
+       "id": "kb_curl",
+       "name": "Two-Hand Curl (on the horns)",
+       "equip": "KB",
+       "cue": "Hold the horns, elbows pinned to your sides. Curl up, squeeze, lower slow. No leaning back.",
+       "reps": "10-15",
+       "alt": {
+        "id": "kb_hammer_curl",
+        "name": "Single-Arm Hammer Curl",
+        "equip": "KB",
+        "cue": "Thumb up, elbow still.",
+        "reps": "10-15",
+        "perSide": true
+       }
+      },
+      {
+       "id": "kb_hammer_curl",
+       "name": "Single-Arm Hammer Curl",
+       "equip": "KB",
+       "cue": "Grip the handle with your thumb up. Elbow stays by your side, slow on the way down.",
+       "reps": "10-15",
+       "perSide": true,
+       "alt": {
+        "id": "kb_curl",
+        "name": "Two-Hand Curl (on the horns)",
+        "equip": "KB",
+        "cue": "Elbows pinned.",
+        "reps": "10-15"
+       }
+      },
+      {
+       "id": "kb_curl",
+       "name": "Two-Hand Curl (on the horns)",
+       "equip": "KB",
+       "cue": "Heavier bell, 2 seconds down every rep.",
+       "reps": "10-15",
+       "alt": {
+        "id": "kb_hammer_curl",
+        "name": "Single-Arm Hammer Curl",
+        "equip": "KB",
+        "cue": "Thumb up, elbow still.",
+        "reps": "10-15",
+        "perSide": true
+       }
+      }
+     ]
     }
+   ]
   },
-  "core": [
-    [
-      { "id": "dead_bug", "name": "Dead Bug", "target": "2 × 8 / side", "cue": "Low back pressed into the floor the whole time. Slow." },
-      { "id": "suitcase_hold", "name": "Suitcase Hold", "target": "2 × 30s / side", "cue": "Heavy bell in one hand, stand perfectly tall. Don't lean." }
-    ],
-    [
-      { "id": "plank", "name": "Front Plank", "target": "2 × 30-40s", "cue": "Glutes squeezed, ribs down, breathe. Stop before the hips sag." },
-      { "id": "farmer_carry", "name": "Kettlebell Carry", "target": "2 × 40 steps", "cue": "Bell in one hand, walk tall and slow. Switch hands halfway." }
-    ],
-    [
-      { "id": "side_plank", "name": "Side Plank (knees or feet)", "target": "2 × 20-30s / side", "cue": "Straight line from head to knees or feet. Hips high." },
-      { "id": "bird_dog", "name": "Bird Dog", "target": "2 × 6 / side", "cue": "Reach long, hips level, pause 2s. Don't arch." }
-    ],
-    [
-      { "id": "dead_bug", "name": "Dead Bug", "target": "2 × 8 / side", "cue": "Low back pressed into the floor. Slow." },
-      { "id": "suitcase_march", "name": "Suitcase March", "target": "2 × 10 / side", "cue": "Bell in one hand, march in place slowly. Torso doesn't tip." }
-    ],
-    [
-      { "id": "plank_shoulder_tap", "name": "Plank Shoulder Taps (knees ok)", "target": "2 × 8 / side", "cue": "Feet wide, tap without the hips rocking." },
-      { "id": "goblet_hold", "name": "Goblet Hold March", "target": "2 × 30s", "cue": "Bell at the chest, march tall, ribs down." }
-    ],
-    [
-      { "id": "side_plank", "name": "Side Plank (knees or feet)", "target": "2 × 20-30s / side", "cue": "Hips high, straight line." },
-      { "id": "suitcase_hold", "name": "Suitcase Hold", "target": "2 × 30s / side", "cue": "Heavy bell, stand tall, don't lean." }
-    ]
-  ],
-  "progression": {
-    "stepLb": 5,
-    "stepKg": 4,
-    "rules": [
-      "Double progression: stay on a bell until you hit the top of the rep range on every set. Then move up to your next bell and start again at the bottom of the range.",
-      "Kettlebells jump in big steps, so reps are the main way you progress. Adding one rep at the same bell is real progress.",
-      "Out of heavier bells? Slow the lowering to 3 seconds, add a pause, or add a set.",
-      "Every set ends with 2-3 reps still in the tank. Nothing here is a max."
-    ]
+  "hinge": {
+   "name": "Legs · Hinge",
+   "short": "Hinge",
+   "muscles": "Glutes · Hamstrings · Hips",
+   "tone": "gold",
+   "exercises": [
+    {
+     "slot": "hi_main",
+     "pair": "A",
+     "variants": [
+      {
+       "id": "kb_deadlift",
+       "name": "Kettlebell Deadlift",
+       "equip": "KB",
+       "cue": "Bell between your feet. Push the hips back, flat back, grab the handle, stand up by squeezing the glutes. Set it down the same way.",
+       "spine": "The hinge you build everything else on. If the bell is too low to reach with a flat back, stand it on a folded mat.",
+       "alt": {
+        "id": "kb_glute_bridge",
+        "name": "Kettlebell Glute Bridge",
+        "equip": "KB",
+        "cue": "Bell on hips, drive through heels."
+       }
+      },
+      {
+       "id": "kb_rdl",
+       "name": "Kettlebell Romanian Deadlift",
+       "equip": "KB",
+       "cue": "Start standing. Soft knees, push the hips back until you feel the hamstrings, then stand. The bell stays close to your legs.",
+       "spine": "Stop where your back would start to round — that's your range, not the floor.",
+       "alt": {
+        "id": "kb_deadlift",
+        "name": "Kettlebell Deadlift",
+        "equip": "KB",
+        "cue": "From the floor, flat back, stand tall."
+       }
+      },
+      {
+       "id": "kb_rdl",
+       "name": "Kettlebell Romanian Deadlift",
+       "equip": "KB",
+       "cue": "Heavier bell, same range. Hips back, bell close, stand tall.",
+       "spine": "Stop where your back would start to round — that's your range, not the floor.",
+       "alt": {
+        "id": "kb_deadlift",
+        "name": "Kettlebell Deadlift",
+        "equip": "KB",
+        "cue": "From the floor, flat back, stand tall."
+       }
+      }
+     ],
+     "anchor": true
+    },
+    {
+     "slot": "hi_lateral",
+     "pair": "A",
+     "variants": [
+      {
+       "id": "kb_lateral_lunge",
+       "name": "Goblet Lateral Lunge",
+       "equip": "KB",
+       "cue": "Wide step to the side, sit into that hip, other leg straight. Chest up, push back to the middle.",
+       "perSide": true,
+       "alt": {
+        "id": "kb_goblet_squat",
+        "name": "Goblet Squat",
+        "equip": "KB",
+        "cue": "Chest tall, elbows inside the knees."
+       }
+      },
+      {
+       "id": "kb_suitcase_lunge",
+       "name": "Suitcase Reverse Lunge",
+       "equip": "KB",
+       "cue": "Bell in one hand like a suitcase. Lunge back without leaning toward the bell — that's the core work.",
+       "perSide": true,
+       "alt": {
+        "id": "kb_reverse_lunge",
+        "name": "Goblet Reverse Lunge",
+        "equip": "KB",
+        "cue": "Step back, knee kisses the mat.",
+        "perSide": true
+       }
+      },
+      {
+       "id": "kb_lateral_lunge",
+       "name": "Goblet Lateral Lunge",
+       "equip": "KB",
+       "cue": "Heavier bell, deeper sit. Keep the planted foot flat.",
+       "perSide": true,
+       "alt": {
+        "id": "kb_goblet_squat",
+        "name": "Goblet Squat",
+        "equip": "KB",
+        "cue": "Chest tall, elbows inside the knees."
+       }
+      }
+     ]
+    },
+    {
+     "slot": "hi_swing",
+     "pair": "B",
+     "variants": [
+      {
+       "id": "kb_deadlift_fast",
+       "name": "Deadlift to Swing Drill",
+       "equip": "KB",
+       "cue": "Deadlift the bell, then stand up fast so it floats a few inches. This is how you learn the swing.",
+       "reps": "10",
+       "spine": "Power from the hips, not the arms or low back. Flat back the whole time.",
+       "alt": {
+        "id": "kb_deadlift",
+        "name": "Kettlebell Deadlift",
+        "equip": "KB",
+        "cue": "Flat back, stand tall."
+       }
+      },
+      {
+       "id": "kb_swing",
+       "name": "Two-Hand Swing",
+       "equip": "KB",
+       "cue": "Hike the bell back high between your legs, snap the hips forward, let it float to chest height. Plank at the top; hinge — don't squat — at the bottom.",
+       "reps": "12-15",
+       "spine": "Your max set ends the moment the bell stops floating to chest height or your back takes over from your hips.",
+       "alt": {
+        "id": "kb_deadlift_fast",
+        "name": "Deadlift to Swing Drill",
+        "equip": "KB",
+        "cue": "Fast stand, bell floats a few inches.",
+        "reps": "10"
+       }
+      },
+      {
+       "id": "kb_swing",
+       "name": "Two-Hand Swing",
+       "equip": "KB",
+       "cue": "Crisp swings, every rep the same height. Breathe out sharp at the top.",
+       "reps": "15-20",
+       "spine": "Your max set ends the moment the bell stops floating to chest height or your back takes over from your hips.",
+       "alt": {
+        "id": "kb_deadlift_fast",
+        "name": "Deadlift to Swing Drill",
+        "equip": "KB",
+        "cue": "Fast stand, bell floats a few inches.",
+        "reps": "10"
+       }
+      }
+     ]
+    },
+    {
+     "slot": "hi_single",
+     "pair": "B",
+     "variants": [
+      {
+       "id": "bw_sl_bridge",
+       "name": "Single-Leg Glute Bridge",
+       "equip": "BW",
+       "cue": "One foot planted, other leg straight up. Hips stay level as you lift — no twisting.",
+       "perSide": true,
+       "alt": {
+        "id": "kb_glute_bridge",
+        "name": "Kettlebell Glute Bridge",
+        "equip": "KB",
+        "cue": "Bell on hips, drive through heels."
+       }
+      },
+      {
+       "id": "kb_sl_rdl",
+       "name": "Supported Single-Leg RDL",
+       "equip": "KB",
+       "cue": "Free hand on the wall. Bell in the opposite hand, hinge on one leg, back leg reaches long. Hips square to the floor.",
+       "perSide": true,
+       "alt": {
+        "id": "bw_sl_bridge",
+        "name": "Single-Leg Glute Bridge",
+        "equip": "BW",
+        "cue": "Hips level, no twisting.",
+        "perSide": true
+       }
+      },
+      {
+       "id": "kb_sl_rdl",
+       "name": "Supported Single-Leg RDL",
+       "equip": "KB",
+       "cue": "Fingertips on the wall only. Slow down, slow up.",
+       "perSide": true,
+       "alt": {
+        "id": "bw_sl_bridge",
+        "name": "Single-Leg Glute Bridge",
+        "equip": "BW",
+        "cue": "Hips level, no twisting.",
+        "perSide": true
+       }
+      }
+     ]
+    }
+   ],
+   "core": true
   },
-  "habits": [
-    "Thirty minutes is the whole session. Warm-up, lifts and core all fit — then you're done.",
-    "Supersets: do A1, then A2, rest, repeat. Then the B pair. It's how a full session fits in 30 minutes.",
-    "Short on time? Do the A pair and stop. That still counts as done. A short session beats a skipped one.",
-    "Missed a day? Don't double up. Move it to the next free day, or skip it — the week still counts.",
-    "Morning before work or evening after Parker's in bed. Keep the bells where you can see them.",
-    "Walks are the glue. Ten minutes after a meal, a stroller loop, a phone call on foot — tap the walk button every time."
+  "pull": {
+   "name": "Upper · Pull",
+   "short": "Pull",
+   "muscles": "Back · Rear Shoulders · Biceps · Triceps",
+   "tone": "lavender",
+   "exercises": [
+    {
+     "slot": "pu_row",
+     "pair": "A",
+     "variants": [
+      {
+       "id": "kb_row_knee",
+       "name": "Single-Arm Row (hand on knee)",
+       "equip": "KB",
+       "cue": "Staggered stance, free hand braced on the front knee (or a waist-high shelf). Flat back, hinge about 45°. Pull the bell to your hip pocket, pause, lower slow. No twisting.",
+       "perSide": true,
+       "alt": {
+        "id": "kb_row_3pt",
+        "name": "Three-Point Row (on the mat)",
+        "equip": "KB",
+        "cue": "Both knees and one hand on the mat — fully supported. Row to the hip.",
+        "perSide": true
+       }
+      }
+     ],
+     "anchor": true
+    },
+    {
+     "slot": "pu_push",
+     "pair": "A",
+     "variants": [
+      {
+       "id": "kb_floor_press",
+       "name": "Single-Arm Floor Press",
+       "equip": "KB",
+       "cue": "On your back on the mat, knees bent. Lower until the upper arm rests on the mat, elbow about 45° from your side, then press straight up over the shoulder.",
+       "perSide": true,
+       "alt": {
+        "id": "bw_knee_pushup",
+        "name": "Knee Push-Up",
+        "equip": "BW",
+        "cue": "Straight line knees to head, chest to the mat."
+       }
+      },
+      {
+       "id": "bw_knee_pushup",
+       "name": "Knee Push-Up",
+       "equip": "BW",
+       "cue": "Knees on the mat, straight line from knees to head. Lower until your chest is a fist off the mat, elbows about 45° from your sides.",
+       "alt": {
+        "id": "bw_pushup",
+        "name": "Push-Up",
+        "equip": "BW",
+        "cue": "Full push-up, glutes squeezed."
+       }
+      },
+      {
+       "id": "kb_floor_press",
+       "name": "Single-Arm Floor Press",
+       "equip": "KB",
+       "cue": "Heavier bell, 1s pause with the upper arm on the mat.",
+       "perSide": true,
+       "alt": {
+        "id": "bw_knee_pushup",
+        "name": "Knee Push-Up",
+        "equip": "BW",
+        "cue": "Straight line knees to head, chest to the mat."
+       }
+      }
+     ]
+    },
+    {
+     "slot": "pu_rear",
+     "pair": "B",
+     "variants": [
+      {
+       "id": "kb_rear_raise",
+       "name": "Rear-Delt Raise (hand on knee)",
+       "equip": "KB",
+       "cue": "Row stance, lightest bell. Let the arm hang, then raise it out to the side to shoulder height with a soft elbow. Slow down.",
+       "reps": "12-15",
+       "perSide": true,
+       "alt": {
+        "id": "kb_halo",
+        "name": "Kettlebell Halo",
+        "equip": "KB",
+        "cue": "Slow circles around the head, ribs down.",
+        "reps": "8"
+       }
+      },
+      {
+       "id": "kb_halo",
+       "name": "Kettlebell Halo",
+       "equip": "KB",
+       "cue": "Bell upside-down by the horns. Slow circle around your head, close to the neck. Ribs down, glutes on. Reps are each way.",
+       "reps": "8",
+       "alt": {
+        "id": "kb_rear_raise",
+        "name": "Rear-Delt Raise (hand on knee)",
+        "equip": "KB",
+        "cue": "Arm out to the side, shoulder height.",
+        "reps": "12-15",
+        "perSide": true
+       }
+      },
+      {
+       "id": "kb_high_pull",
+       "name": "Single-Arm High Pull (hand on knee)",
+       "equip": "KB",
+       "cue": "Row stance. Pull the elbow up and out toward your ear. Upper back and rear shoulder.",
+       "perSide": true,
+       "alt": {
+        "id": "kb_rear_raise",
+        "name": "Rear-Delt Raise (hand on knee)",
+        "equip": "KB",
+        "cue": "Arm out to the side.",
+        "reps": "12-15",
+        "perSide": true
+       }
+      }
+     ]
+    },
+    {
+     "slot": "pu_pullover",
+     "pair": "B",
+     "variants": [
+      {
+       "id": "kb_pullover",
+       "name": "Floor Pullover",
+       "equip": "KB",
+       "cue": "On your back on the mat, knees bent, bell by the horns over your chest. Keep the elbows soft and lower it back behind your head until your arms are by your ears, then pull it back over. Ribs stay down.",
+       "reps": "10-15",
+       "alt": {
+        "id": "kb_halo",
+        "name": "Kettlebell Halo",
+        "equip": "KB",
+        "cue": "Slow circles, ribs down.",
+        "reps": "8"
+       }
+      }
+     ]
+    },
+    {
+     "slot": "pu_biceps",
+     "pair": "C",
+     "variants": [
+      {
+       "id": "kb_hammer_curl",
+       "name": "Single-Arm Hammer Curl",
+       "equip": "KB",
+       "cue": "Grip the handle with your thumb up. Elbow stays by your side, slow on the way down.",
+       "reps": "10-15",
+       "perSide": true,
+       "alt": {
+        "id": "kb_curl",
+        "name": "Two-Hand Curl (on the horns)",
+        "equip": "KB",
+        "cue": "Elbows pinned.",
+        "reps": "10-15"
+       }
+      },
+      {
+       "id": "kb_curl",
+       "name": "Two-Hand Curl (on the horns)",
+       "equip": "KB",
+       "cue": "Hold the horns, elbows pinned to your sides. Curl up, squeeze, lower slow. No leaning back.",
+       "reps": "10-15",
+       "alt": {
+        "id": "kb_hammer_curl",
+        "name": "Single-Arm Hammer Curl",
+        "equip": "KB",
+        "cue": "Thumb up, elbow still.",
+        "reps": "10-15",
+        "perSide": true
+       }
+      },
+      {
+       "id": "kb_hammer_curl",
+       "name": "Single-Arm Hammer Curl",
+       "equip": "KB",
+       "cue": "Grip the handle with your thumb up. Elbow stays by your side, slow on the way down.",
+       "reps": "10-15",
+       "perSide": true,
+       "alt": {
+        "id": "kb_curl",
+        "name": "Two-Hand Curl (on the horns)",
+        "equip": "KB",
+        "cue": "Elbows pinned.",
+        "reps": "10-15"
+       }
+      }
+     ]
+    },
+    {
+     "slot": "pu_triceps",
+     "pair": "C",
+     "variants": [
+      {
+       "id": "kb_kickback",
+       "name": "Triceps Kickback (hand on knee)",
+       "equip": "KB",
+       "cue": "Row stance, free hand on the front knee. Upper arm pinned along your side; straighten the elbow until the bell points back, squeeze, lower.",
+       "reps": "12-15",
+       "perSide": true,
+       "alt": {
+        "id": "kb_floor_skull",
+        "name": "Floor Triceps Extension",
+        "equip": "KB",
+        "cue": "Lying on the mat, elbows still.",
+        "reps": "10-15"
+       }
+      },
+      {
+       "id": "kb_floor_skull",
+       "name": "Floor Triceps Extension",
+       "equip": "KB",
+       "cue": "On your back on the mat, bell held by the horns above your chest. Upper arms stay still and vertical; bend only the elbows, lowering the bell toward your forehead, then extend.",
+       "reps": "10-15",
+       "alt": {
+        "id": "bw_close_pushup",
+        "name": "Close-Grip Knee Push-Up",
+        "equip": "BW",
+        "cue": "Hands under the shoulders, elbows brush your ribs."
+       }
+      },
+      {
+       "id": "kb_tk_overhead_ext",
+       "name": "Tall-Kneeling Overhead Triceps Extension",
+       "equip": "KB",
+       "cue": "Both knees on the mat, glutes tight, ribs down. Bell by the horns behind your head, elbows pointing up. Extend until the arms are straight.",
+       "reps": "10-15",
+       "spine": "Ribs stay down — if your low back arches to get the bell up, use the floor version.",
+       "alt": {
+        "id": "kb_floor_skull",
+        "name": "Floor Triceps Extension",
+        "equip": "KB",
+        "cue": "Lying on the mat, elbows still.",
+        "reps": "10-15"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "easy": {
+   "name": "Easy Cardio",
+   "short": "Easy",
+   "muscles": "30 min · steady, conversational",
+   "tone": "sage",
+   "intensity": "easy",
+   "options": [
+    {
+     "id": "brisk_walk",
+     "name": "Brisk walk",
+     "dur": "30 min",
+     "note": "Outside, with Parker in the stroller, or a treadmill. Fast enough that talking takes some effort."
+    },
+    {
+     "id": "fp_cycling",
+     "name": "Apple Fitness+ Cycling (low intensity)",
+     "dur": "20-30 min",
+     "note": "Easiest on the spine. Stay in Zone 2 even when the trainer pushes."
+    },
+    {
+     "id": "hill_walk",
+     "name": "Hill or incline walk",
+     "dur": "30 min",
+     "note": "Find a hill, or crank the treadmill incline. Big heart rate, zero impact."
+    },
+    {
+     "id": "easy_jog",
+     "name": "Easy jog / walk-jog",
+     "dur": "25-30 min",
+     "note": "Jog at a pace you could talk through. Walk whenever you need to."
+    }
+   ],
+   "cooldown": {
+    "name": "Stretch: hips, hamstrings, calves",
+    "dur": "3-5 min",
+    "note": "Optional. No deep backbends."
+   }
+  },
+  "intervals": {
+   "name": "Interval Cardio",
+   "short": "Intervals",
+   "muscles": "30 min · harder efforts with recovery",
+   "tone": "apricot",
+   "intensity": "hard",
+   "options": [
+    {
+     "id": "kb_swing_emom",
+     "name": "Swing EMOM",
+     "dur": "5 + 15 + 5 min",
+     "note": "5 min walk to warm up. Then every minute on the minute for 15 min: 10-15 two-hand swings, rest the rest of the minute. 5 min easy walk to finish."
+    },
+    {
+     "id": "fp_hiit",
+     "name": "Apple Fitness+ HIIT (low-impact)",
+     "dur": "20 min",
+     "note": "Pick the low-impact modifier. Skip anything with sit-ups or twisting under load. Add a 5-min walk after."
+    },
+    {
+     "id": "walk_run",
+     "name": "Run / walk intervals",
+     "dur": "30 min",
+     "note": "5 min walk, then 8 rounds of 1 min run (Zone 3-4) + 1:30 walk, then 5 min walk."
+    },
+    {
+     "id": "kb_circuit",
+     "name": "Kettlebell circuit",
+     "dur": "20 min",
+     "note": "5 rounds: 10 swings, 8 goblet squats, 30s march in place, 30s rest. Moderate bell. Walk 5 min after."
+    },
+    {
+     "id": "fp_cycling_hiit",
+     "name": "Apple Fitness+ Cycling or Rowing intervals",
+     "dur": "20-30 min",
+     "note": "Row only with a tall neutral back. Cycling is the safer pick on stiff days."
+    }
+   ],
+   "cooldown": {
+    "name": "Easy walk + stretch",
+    "dur": "3-5 min",
+    "note": "Bring the heart rate down before you stop."
+   }
+  },
+  "rest": {
+   "name": "Rest",
+   "note": "Full day off from training. Still go for a walk if you can — every walk counts.",
+   "tone": "gray"
+  }
+ },
+ "core": [
+  [
+   {
+    "id": "dead_bug",
+    "name": "Dead Bug",
+    "target": "3 × 8 / side",
+    "cue": "Low back pressed into the floor the whole time. Slow."
+   },
+   {
+    "id": "suitcase_hold",
+    "name": "Suitcase Hold",
+    "target": "3 × 30s / side",
+    "cue": "Heavy bell in one hand, stand perfectly tall. Don't lean."
+   }
   ],
-  "spine": [
-    "Neutral spine on every rep. If you have to round or arch to move the bell, the bell is too heavy.",
-    "Moderate bells only: you should never have to hold your breath and brace hard.",
-    "Use support where it's offered: hand on a chair for rows, half-kneeling for presses, a wall for single-leg work.",
-    "Skip these for good: sit-ups, crunches, V-ups, Russian twists, windmills, back extensions, loaded twisting.",
-    "Swings come from the hips. The moment your low back takes over, end the set.",
-    "Warm up every time. Four minutes, no exceptions.",
-    "Sharp pain, numbness or tingling down a leg: stop that exercise for the day and swap to the alternative. See your doctor or PT if it repeats."
+  [
+   {
+    "id": "plank",
+    "name": "Front Plank",
+    "target": "3 × 30-40s",
+    "cue": "Glutes squeezed, ribs down, breathe. Stop before the hips sag."
+   },
+   {
+    "id": "farmer_carry",
+    "name": "Kettlebell Carry",
+    "target": "3 × 40 steps",
+    "cue": "Bell in one hand, walk tall and slow. Switch hands halfway."
+   }
   ],
-  "hrZones": [
-    { "z": "Z2", "r": "130-145", "d": "Easy — talk in full sentences. Easy cardio days and walks.", "tone": "sage" },
-    { "z": "Z3", "r": "155-165", "d": "Moderate — a few words at a time", "tone": "apricot" },
-    { "z": "Z4", "r": "165-175", "d": "Hard — only during intervals", "tone": "rose" }
+  [
+   {
+    "id": "side_plank",
+    "name": "Side Plank (knees or feet)",
+    "target": "3 × 20-30s / side",
+    "cue": "Straight line from head to knees or feet. Hips high."
+   },
+   {
+    "id": "bird_dog",
+    "name": "Bird Dog",
+    "target": "3 × 6 / side",
+    "cue": "Reach long, hips level, pause 2s. Don't arch."
+   }
+  ],
+  [
+   {
+    "id": "dead_bug",
+    "name": "Dead Bug",
+    "target": "3 × 8 / side",
+    "cue": "Low back pressed into the floor. Slow."
+   },
+   {
+    "id": "suitcase_march",
+    "name": "Suitcase March",
+    "target": "3 × 10 / side",
+    "cue": "Bell in one hand, march in place slowly. Torso doesn't tip."
+   }
+  ],
+  [
+   {
+    "id": "plank_shoulder_tap",
+    "name": "Plank Shoulder Taps (knees ok)",
+    "target": "3 × 8 / side",
+    "cue": "Feet wide, tap without the hips rocking."
+   },
+   {
+    "id": "goblet_hold",
+    "name": "Goblet Hold March",
+    "target": "3 × 30s",
+    "cue": "Bell at the chest, march tall, ribs down."
+   }
+  ],
+  [
+   {
+    "id": "side_plank",
+    "name": "Side Plank (knees or feet)",
+    "target": "3 × 20-30s / side",
+    "cue": "Hips high, straight line."
+   },
+   {
+    "id": "suitcase_hold",
+    "name": "Suitcase Hold",
+    "target": "3 × 30s / side",
+    "cue": "Heavy bell, stand tall, don't lean."
+   }
   ]
+ ],
+ "progression": {
+  "stepLb": 5,
+  "stepKg": 4,
+  "rules": [
+   "Every exercise: 2 working sets, then a max set. Sets 1 and 2 stop at the target reps with about 2 in the tank. Set 3 uses the same bell for as many good reps as you can.",
+   "\"Failure\" here means form failure: the set ends at the first rep that looks different — back rounds, hips shift, the bell drops. Never grind out an ugly rep.",
+   "Move up a bell when sets 1 and 2 both reach the top of the range and the max set beats it by 2 or more. Then start again at the bottom of the range.",
+   "Kettlebells jump in big steps, so reps carry most of the progress. Out of heavier bells? Slow the lowering to 3 seconds or add a pause."
+  ]
+ },
+ "habits": [
+  "Thirty minutes of weights: warm-up, three supersets on upper days (the third is arms), two supersets plus core on leg days.",
+  "Supersets: do A1, then A2, rest, repeat. Sets 1 and 2 are solid; set 3 of each move is your max set.",
+  "Short on time? Do the A pair and stop. That still counts. A short session beats a skipped one.",
+  "Missed a day? Don't double up. Move it to the next free day, or skip it — the week still counts.",
+  "Garage setup: mat down, bells lined up lightest to heaviest, a wall or shelf within reach for balance.",
+  "Walks are the glue. Ten minutes after a meal, a stroller loop, a phone call on foot — tap the walk button every time."
+ ],
+ "spine": [
+  "Neutral spine on every rep. If you have to round or arch to move the bell, the bell is too heavy.",
+  "Max sets end at form failure, not muscle failure — especially on squats, deadlifts, RDLs and swings.",
+  "Use support where it's offered: hand on your knee or a shelf for rows, half-kneeling for presses, the wall for single-leg work.",
+  "Skip these for good: sit-ups, crunches, V-ups, Russian twists, windmills, back extensions, loaded twisting.",
+  "Swings come from the hips. The moment your low back takes over, end the set.",
+  "Warm up every time. Four minutes, no exceptions.",
+  "Sharp pain, numbness or tingling down a leg: stop that exercise for the day and swap to the alternative. See your doctor or PT if it repeats."
+ ],
+ "hrZones": [
+  {
+   "z": "Z2",
+   "r": "130-145",
+   "d": "Easy — talk in full sentences. Easy cardio days and walks.",
+   "tone": "sage"
+  },
+  {
+   "z": "Z3",
+   "r": "155-165",
+   "d": "Moderate — a few words at a time",
+   "tone": "apricot"
+  },
+  {
+   "z": "Z4",
+   "r": "165-175",
+   "d": "Hard — only during intervals",
+   "tone": "rose"
+  }
+ ]
 }

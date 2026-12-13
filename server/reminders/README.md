@@ -8,15 +8,20 @@ How it works:
 
 1. In the app (Settings → Reminders → Turn on) your phone subscribes to push and
    sends the worker your plan for the next 4 weeks, which days are done, your
-   reminder time and time zone. It re-sends whenever you log or change something.
-2. Every 15 minutes the worker checks: is it past your reminder time, is a
-   session planned today, and is it still not done? If so it sends **one** push.
-   Rest days and finished days stay quiet.
-3. The push carries no text; the app's service worker writes the message
-   ("Upper · Pull isn't done yet…") from the plan it saved on your phone.
+   two reminder times and your time zone. It re-sends whenever you log or change
+   something.
+2. Every 15 minutes the worker checks both reminders. Each goes out at most once
+   a day, and only on a training day that isn't done yet:
+   - **Morning heads-up** (default 6:30 AM): "Training day: Legs · Squat" with
+     what's in store (the supersets, sets × reps, about how long).
+   - **Not done yet** (default 7:30 PM): "We noticed you haven't trained yet."
+   Rest days and finished days stay quiet. Either one can be switched off.
+3. The push carries no text; the app's service worker writes the message from
+   the plan it saved on your phone, picking the morning or evening wording by
+   the time it arrives.
 
 What's stored: a random device id, the push endpoint URL, your time zone and
-reminder time, session names by date, and done dates. Nothing else. Records
+reminder times, session names by date, and done dates. Nothing else. Records
 expire 45 days after the app last synced. Turning reminders off deletes it.
 
 ## Set up (about 10 minutes, free)
@@ -66,5 +71,5 @@ node test.mjs
 ```
 
 Runs the worker against an in-memory store and a fake push endpoint: signing,
-the reminder rules (planned / done / time window / once a day), expired
+the reminder rules (planned / done / morning and evening windows / once a day each), expired
 subscriptions, turning off.

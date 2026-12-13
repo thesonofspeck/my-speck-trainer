@@ -3,9 +3,10 @@
    The app is a static page, so it can't wake itself up. This worker can:
    - the app sends it the plan for the next 4 weeks, which days are done,
      a reminder time and a push subscription (POST /sync)
-   - every 15 minutes a cron trigger checks: is it past the reminder time,
-     is a session planned today, and is it still not done? If so, it sends
-     one push notification for the day.
+   - every 15 minutes a cron trigger checks each user for two reminders:
+       am  a morning heads-up on training days ("today is a training day")
+       pm  an evening nudge if the session still isn't done
+     Each is sent at most once a day, only on planned days that aren't done yet.
 
    Pushes carry no payload (so no message encryption is needed); the app's
    service worker writes the notification text itself.
@@ -14,7 +15,7 @@
    VAPID_SUBJECT, ALLOWED_ORIGIN, secret VAPID_PRIVATE_KEY. */
 
 const KEY = id => `u:${id}`;
-const WINDOW_MIN = 180; // keep trying for 3 hours after the reminder time
+const WINDOW_MIN = { am: 120, pm: 180 }; // keep trying this long after each reminder time
 
 /* ---------- base64url ---------- */
 export function b64urlToBytes(s) {
@@ -57,18 +58,21 @@ export function localNow(tz, now = new Date()) {
   const p = Object.fromEntries(parts.map(x => [x.type, x.value]));
   return { date: `${p.year}-${p.month}-${p.day}`, minutes: Number(p.hour) * 60 + Number(p.minute) };
 }
-const toMinutes = hhmm => { const [h, m] = String(hhmm || '19:30').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const toMinutes = hhmm => { const [h, m] = String(hhmm).split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const validTime = t => typeof t === 'string' && /^\d{2}:\d{2}$/.test(t);
 
-// Should this user get a reminder right now?
+// Which reminder (if any) this user should get right now: { date, kind: 'am' | 'pm' } or false.
 export function isDue(rec, now = new Date()) {
   if (!rec || !rec.subscription || !rec.plan) return false;
   const { date, minutes } = localNow(rec.tz, now);
-  const at = toMinutes(rec.time);
-  if (minutes < at || minutes >= at + WINDOW_MIN) return false;
   if (!rec.plan[date]) return false;               // rest day
   if ((rec.done || []).includes(date)) return false; // already trained
-  if (rec.lastSent === date) return false;          // one per day
-  return date;
+  const sent = rec.sent || {};
+  const inWindow = kind => rec[kind] && minutes >= toMinutes(rec[kind]) && minutes < toMinutes(rec[kind]) + WINDOW_MIN[kind];
+  if (inWindow('pm') && sent.pm !== date) return { date, kind: 'pm' };
+  // The morning one is pointless once the evening time has come.
+  if (inWindow('am') && sent.am !== date && sent.pm !== date && !(rec.pm && minutes >= toMinutes(rec.pm))) return { date, kind: 'am' };
+  return false;
 }
 
 /* ---------- HTTP ---------- */
@@ -105,10 +109,11 @@ export async function handleFetch(req, env, fetchFn = fetch) {
     const rec = {
       subscription: validSub(body.subscription) ? { endpoint: body.subscription.endpoint } : prev.subscription,
       tz: typeof body.tz === 'string' ? body.tz.slice(0, 64) : (prev.tz || 'UTC'),
-      time: /^\d{2}:\d{2}$/.test(body.time || '') ? body.time : (prev.time || '19:30'),
+      am: 'am' in body ? (validTime(body.am) ? body.am : null) : (prev.am ?? null),
+      pm: 'pm' in body ? (validTime(body.pm) ? body.pm : null) : validTime(body.time) ? body.time : (prev.pm ?? '19:30'),
       plan: cleanPlan(body.plan),
       done: Array.isArray(body.done) ? body.done.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(0, 60) : [],
-      lastSent: prev.lastSent || null,
+      sent: prev.sent || {},
     };
     if (!rec.subscription) return json({ error: 'no subscription' }, 400, h);
     await env.REMINDERS.put(KEY(body.id), JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 45 });
@@ -129,11 +134,11 @@ export async function runCron(env, now = new Date(), fetchFn = fetch) {
     const page = await env.REMINDERS.list({ prefix: 'u:', cursor });
     for (const { name } of page.keys) {
       const rec = JSON.parse(await env.REMINDERS.get(name) || 'null');
-      const date = isDue(rec, now);
-      if (!date) continue;
+      const due = isDue(rec, now);
+      if (!due) continue;
       const status = await sendPush(rec.subscription, env, fetchFn);
       if (status === 404 || status === 410) { await env.REMINDERS.delete(name); continue; } // subscription gone
-      if (status >= 200 && status < 300) { rec.lastSent = date; sent++; await env.REMINDERS.put(name, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 45 }); }
+      if (status >= 200 && status < 300) { rec.sent = { ...(rec.sent || {}), [due.kind]: due.date }; sent++; await env.REMINDERS.put(name, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 45 }); }
     }
     cursor = page.list_complete ? null : page.cursor;
   } while (cursor);

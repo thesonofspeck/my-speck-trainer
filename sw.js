@@ -1,6 +1,6 @@
-const CACHE = 'speck-kb-v8';
+const CACHE = 'speck-kb-v9';
 const STATE = 'speck-state'; // written by the app: this month's plan, for wording reminders
-const ASSETS = ['./', './index.html', './css/style.css?v=8', './js/config.js?v=8', './js/moves.js?v=8', './js/app.js?v=8', './data/program.json?v=8', './manifest.json', './icons/icon.svg'];
+const ASSETS = ['./', './index.html', './css/style.css?v=9', './js/config.js?v=9', './js/moves.js?v=9', './js/app.js?v=9', './data/program.json?v=9', './manifest.json', './icons/icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -22,22 +22,25 @@ self.addEventListener('fetch', e => {
 
 /* ---------- reminders ---------- */
 const localISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-// The reminder service only pushes when today's session isn't done, and sends no text,
-// so the wording comes from the plan the app last saved here.
+const mins = hhmm => { const [h, m] = String(hhmm).split(':').map(Number); return h*60 + (m||0); };
+// Pushes carry no text, so the wording comes from the plan the app last saved here.
+// Two kinds: the morning heads-up (before the evening time) and the not-done nudge (after it).
 self.addEventListener('push', e => {
   e.waitUntil((async () => {
-    let title = 'Today’s 30 minutes', body = 'Your session isn’t logged yet. Even just the A pair counts.';
+    let title = 'Today’s 30 minutes', body = 'Open the app to see today’s plan.';
     try {
       const r = await (await caches.open(STATE)).match('./__state');
       if(r) {
-        const s = await r.json(), today = localISO(new Date()), name = s.plan && s.plan[today];
-        const done = (s.done || []).includes(today);
-        if(name && !done) { title = `${name} isn’t done yet`; body = '30 minutes, or just the A pair. It still counts.'; }
-        else if(name && done) { title = 'Done for today'; body = `${name} is logged. A walk tonight is a bonus.`; }
-        else { title = 'Rest day'; body = 'Nothing planned today. A walk still counts.'; }
+        const s = await r.json(), now = new Date(), today = localISO(now), name = s.plan && s.plan[today];
+        const done = (s.done || []).includes(today), nowMin = now.getHours()*60 + now.getMinutes();
+        const morning = s.am && (!s.pm || nowMin < mins(s.pm));
+        if(!name) { title = 'Rest day'; body = 'Nothing planned today. A walk still counts.'; }
+        else if(done) { title = 'Done for today'; body = `${name} is logged. A walk tonight is a bonus.`; }
+        else if(morning) { title = `Training day: ${name}`; body = (s.info && s.info[today]) || 'Open the app to see what’s in store.'; }
+        else { title = 'We noticed you haven’t trained yet'; body = `${name} is still open. 30 minutes, or just the A pair. It still counts.`; }
       }
     } catch {}
-    await self.registration.showNotification(title, { body, icon: 'icons/icon.svg', badge: 'icons/icon.svg', tag: 'daily-reminder', renotify: false, data: { url: './' } });
+    await self.registration.showNotification(title, { body, icon: 'icons/icon.svg', badge: 'icons/icon.svg', tag: 'daily-reminder', renotify: true, data: { url: './' } });
   })());
 });
 self.addEventListener('notificationclick', e => {

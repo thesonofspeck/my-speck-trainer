@@ -299,6 +299,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .set { display: grid; grid-template-columns: 22px minmax(0,1fr) minmax(0,1fr) 44px; gap: 8px; align-items: center; }
 .set-n { font-size: 13px; font-weight: 600; color: var(--label-3); text-align: center; }
 .set.done .set-n { color: var(--ok); }
+.set-n.max { font-size: 10px; font-weight: 800; letter-spacing: 0.3px; color: var(--tint); }
 .set-field { display: grid; grid-template-columns: minmax(0,1fr) 28px; align-items: center; gap: 6px; min-width: 0; }
 .set-in { display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; padding: 0 4px; height: 44px; -webkit-appearance: none; appearance: none; border: none; border-radius: 12px; background: var(--fill-4); color: var(--label); font-size: 18px; font-weight: 600; text-align: center; -moz-appearance: textfield; }
 .set-in::-webkit-outer-spin-button, .set-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -331,14 +332,24 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 
 /* ---------- movement figures ---------- */
 .mv { display: block; width: 100%; height: auto; aspect-ratio: 200 / 168; color: var(--label); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.mv line { stroke: currentColor; stroke-width: 5; stroke-linecap: round; }
-.mv .mv-far line { opacity: 0.32; }
+.mv .mv-fig line { stroke: currentColor; stroke-width: 4.6; stroke-linecap: round; }
+.mv .mv-far line { opacity: 0.3; }
 .mv .mv-fig.front .mv-far line { opacity: 1; }
-.mv circle { fill: currentColor; }
+.mv .mv-head { fill: var(--bg-2); stroke: currentColor; stroke-width: 3.6; }
 .mv .mv-bell circle { fill: var(--mv-tone, var(--tint)); }
 .mv .mv-bell path { stroke: var(--mv-tone, var(--tint)); stroke-width: 2.6; }
-.mv .mv-floor { stroke: var(--label-4); stroke-width: 2; stroke-linecap: round; }
-.mv .mv-prop { fill: var(--fill-3); }
+.mv .mv-mat { fill: var(--mv-tone, var(--tint)); opacity: 0.28; }
+.mv .mv-prop { fill: var(--fill-2); }
+.mv .mv-path { fill: none; stroke: var(--mv-tone, var(--tint)); stroke-width: 1.6; stroke-dasharray: 3 3; stroke-linecap: round; }
+.mv .mv-arrow, .mv .mv-path-dot { fill: var(--mv-tone, var(--tint)); stroke: none; }
+.mv .mv-arc { fill: none; stroke: var(--warn); stroke-width: 1.8; stroke-linecap: round; }
+.mv .mv-ref { stroke: var(--label-3); stroke-width: 1.2; stroke-dasharray: 2 2.5; }
+.mv .mv-guide { stroke: var(--warn); stroke-width: 1.4; stroke-dasharray: 4 3; stroke-linecap: round; opacity: 0.9; }
+.mv .mv-txt { font: 600 7.4px var(--font); fill: var(--label-2); paint-order: stroke; stroke: var(--bg-2); stroke-width: 2.6px; stroke-linejoin: round; }
+.mv .mv-txt .mv-dist { font-size: 8.6px; font-weight: 700; fill: var(--mv-tone, var(--tint)); }
+.mv .mv-cl-f .mv-txt { fill: var(--label); }
+.mv .mv-cl-f { transition: opacity .18s; }
+.mv.small .mv-txt, .mv.small .mv-arc, .mv.small .mv-ref, .mv.small .mv-guide { display: none; }
 .mv.paused { opacity: 0.55; }
 .mv-box { background: var(--bg-2); border-radius: var(--r-m); padding: 6px 10px 2px; margin-bottom: 12px; }
 .mv-box .mv { max-width: 300px; margin: 0 auto; }
@@ -352,6 +363,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 /* ---------- reminders ---------- */
 .rem-row { display: flex; align-items: center; gap: 12px; }
 .rem-text { flex: 1; min-width: 0; }
+.rem-line { display: flex; align-items: center; gap: 12px; padding: 12px 0 0; margin-top: 12px; border-top: 0.5px solid var(--sep); }
+.rem-line .rem-time { width: 128px; flex-shrink: 0; margin: 0; padding: 0 8px; font-size: 15px; }
+.rem-line .rem-time:disabled { opacity: 0.4; }
+.rem-switch { flex-shrink: 0; width: 46px; height: 28px; border-radius: 14px; border: 0; padding: 2px; background: var(--fill); position: relative; cursor: pointer; transition: background .2s; }
+.rem-switch span { display: block; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: transform .2s; }
+.rem-switch.on { background: var(--ok); }
+.rem-switch.on span { transform: translateX(18px); }
 .field-note.err { color: var(--bad); }
 .field-note.ok { color: var(--ok); margin-top: 0; }
 
