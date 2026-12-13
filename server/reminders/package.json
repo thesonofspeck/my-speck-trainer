@@ -1,0 +1,10 @@
+{
+  "name": "speck-reminders",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "keys": "node gen-vapid.mjs",
+    "test": "node test.mjs",
+    "deploy": "npx wrangler deploy"
+  }
+}

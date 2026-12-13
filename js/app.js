@@ -13,6 +13,8 @@ const fmt = d => `${MONTHS[d.getMonth()]} ${d.getDate()}`;
 const fmtLong = d => `${DOW[(d.getDay()+6)%7]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
 const addDays = (d, n) => { const r = new Date(d); r.setDate(r.getDate() + n); return r; };
 const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+// Whole days between two local midnights. Rounding (not flooring) keeps DST's 23- and 25-hour days from shifting the count.
+const daysBetween = (a, b) => Math.round((b - a) / MS_PER_DAY);
 const parseISO = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
 function mondayOf(d) { const r = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const dow = (r.getDay()+6)%7; r.setDate(r.getDate()-dow); return r; }
 
@@ -42,7 +44,8 @@ function loadStore() {
   if(!s.walks) s.walks = {};
   return s;
 }
-function saveStore() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {} }
+function saveRaw() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {} }
+function saveStore() { saveRaw(); scheduleReminderSync(); }
 function applyTheme() { const t = store.settings.theme; if(t==='dark'||t==='light') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); }
 
 const sessionKey = (cycle, week, kind, dow) => kind==='rest' ? `c${cycle}-w${week}-rest-${dow}` : `c${cycle}-w${week}-${kind}`;
@@ -233,6 +236,98 @@ function sessionProgress(kind, w, sess) {
 }
 function liftSessionsDone() { let n=0; Object.entries(store.sessions).forEach(([k,s]) => { if(s.done && /-(squat|press|hinge|pull)$/.test(k)) n++; }); return n; }
 
+/* ---------------- Reminders (Web Push via server/reminders) ---------------- */
+const REMINDER_SERVER = ((typeof SPECK_CONFIG!=='undefined' && SPECK_CONFIG.reminderServer) || '').replace(/\/$/, '');
+const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints > 1);
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+function reminderState() { if(!store.settings.reminders) store.settings.reminders = { on:false, time:'19:30', id:null }; return store.settings.reminders; }
+const fmtClock = hhmm => { const [H, M] = hhmm.split(':').map(Number); return `${(H%12)||12}:${String(M).padStart(2,'0')} ${H<12?'AM':'PM'}`; };
+const b64urlBytes = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/') + '==='.slice((s.length+3)%4)), c => c.charCodeAt(0));
+
+// The next 4 weeks: which days have a session, and which of those are done.
+function reminderPlan() {
+  const plan = {}, done = [], base = new Date(today.getFullYear(), today.getMonth(), today.getDate()), weeks = {};
+  for(let i=0; i<28; i++) {
+    const d = addDays(base, i), n = daysBetween(startDate(), d), w = Math.floor(n/7) + 1;
+    if(w < 1 || w > WEEKS) continue;
+    const day = (weeks[w] ||= buildWeek(w)).days[((n%7)+7)%7];
+    if(day.kind==='rest') continue;
+    plan[iso(d)] = day.def.name;
+    if((getSession(day.key)||{}).done) done.push(iso(d));
+  }
+  return { plan, done };
+}
+// The service worker reads this to word the notification.
+function writeSwState(plan, done) {
+  if(!('caches' in window)) return;
+  caches.open('speck-state').then(c => c.put('./__state', new Response(JSON.stringify({ plan, done }), { headers:{'Content-Type':'application/json'} }))).catch(()=>{});
+}
+// App icon badge: a dot on the Home Screen icon while today's session is still to do.
+function updateBadge() {
+  if(!('setAppBadge' in navigator) || !('Notification' in window) || Notification.permission!=='granted') return;
+  const t = todayInfo();
+  const pending = t.kind==='in' && t.day.kind!=='rest' && !(getSession(t.day.key)||{}).done;
+  (pending ? navigator.setAppBadge(1) : navigator.clearAppBadge()).catch(()=>{});
+}
+let reminderTimer = null;
+function scheduleReminderSync() {
+  const r = store.settings.reminders;
+  if(!r || !r.on || !REMINDER_SERVER) return;
+  clearTimeout(reminderTimer); reminderTimer = setTimeout(syncReminders, 1500);
+}
+async function syncReminders() {
+  const r = reminderState();
+  if(!r.on || !REMINDER_SERVER) return;
+  const { plan, done } = reminderPlan();
+  writeSwState(plan, done);
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    const res = await fetch(`${REMINDER_SERVER}/sync`, { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ id:r.id, subscription: sub ? sub.toJSON() : undefined, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, time:r.time, plan, done }) });
+    r.error = res.ok ? null : `The reminder service answered ${res.status}.`;
+    if(res.ok) r.lastSync = new Date().toISOString();
+  } catch { r.error = 'Couldn’t reach the reminder service. It will retry next time you open the app.'; }
+  saveRaw();
+}
+async function enableReminders() {
+  const r = reminderState();
+  if(isIOS() && !isStandalone()) { r.error = 'On iPhone, notifications only work from the Home Screen app. In Safari tap Share → Add to Home Screen, open it from there, and turn reminders on again.'; render(); return; }
+  if(!pushSupported()) { r.error = 'This browser can’t receive push notifications.'; render(); return; }
+  const perm = await Notification.requestPermission();
+  if(perm !== 'granted') { r.error = 'Notifications are blocked for this app. Allow them in your phone’s Settings → Notifications.'; render(); return; }
+  try {
+    const cfg = await fetch(`${REMINDER_SERVER}/config`).then(x => x.json());
+    const reg = await navigator.serviceWorker.ready;
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: b64urlBytes(cfg.publicKey) });
+    if(!sub) throw new Error('no subscription');
+    if(!r.id) r.id = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('');
+    r.on = true; r.error = null; saveRaw();
+    await syncReminders();
+  } catch(e) { r.on = false; r.error = `Couldn’t turn on reminders (${e.message || e}).`; saveRaw(); }
+  updateBadge(); render();
+}
+async function disableReminders() {
+  const r = reminderState();
+  r.on = false; r.error = null; saveRaw(); render();
+  try {
+    if(REMINDER_SERVER && r.id) await fetch(`${REMINDER_SERVER}/sync`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id:r.id, off:true }) });
+    const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+    if(sub) await sub.unsubscribe();
+  } catch {}
+}
+async function testReminder() {
+  const r = reminderState();
+  try {
+    await syncReminders();
+    const res = await fetch(`${REMINDER_SERVER}/test`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id:r.id }) }).then(x => x.json());
+    r.error = res.ok ? null : `Test didn’t go through (push service said ${res.status || res.error}).`;
+    r.testSent = !!res.ok;
+  } catch { r.error = 'Couldn’t reach the reminder service.'; }
+  saveRaw(); render();
+}
+
 /* ---------------- DOM helpers ---------------- */
 function h(tag, props, ...children) {
   const el = document.createElement(tag);
@@ -343,6 +438,7 @@ function render() {
     app.appendChild(tabbar());
   }
   if(state.sheet) app.appendChild(renderSheet());
+  updateBadge();
 
   requestAnimationFrame(()=>{
     if(viewChanged) window.scrollTo(0, 0); else window.scrollTo(0, savedScroll);
@@ -528,7 +624,17 @@ function renderSheet() {
   const wk = buildWeek(sh.week);
   const whereIs = k => { const v = wk.plan[k]; return v==='skip' ? 'Skipped' : v==null ? 'Not scheduled' : DOW[v]; };
 
-  if(sh.type==='day') {
+  if(sh.type==='move') {
+    const ex = sh.ex;
+    panel.appendChild(h('div',{className:'sheet-title'},ex.name));
+    panel.appendChild(h('div',{className:'sheet-sub'},`${ex.equip==='BW'?'Bodyweight':'Kettlebell'}${ex.perSide?' · each side':''}`));
+    const fig = MOVES.figure(ex.id, sh.tone);
+    if(fig) panel.appendChild(h('div',{className:'mv-box lg'}, fig));
+    panel.appendChild(h('p',{className:'ex-cue'},ex.cue));
+    if(ex.spine) panel.appendChild(h('p',{className:'ex-spine'},ex.spine));
+    panel.appendChild(h('div',{className:'sheet-foot'},h('button',{className:'btn-primary sm',style:{background:'var(--tint)'},onClick:closeSheet},'Done')));
+  }
+  else if(sh.type==='day') {
     const day = wk.days[sh.dow];
     panel.appendChild(h('div',{className:'sheet-title'},`${day.dowName}, ${day.date}`));
     panel.appendChild(h('div',{className:'sheet-sub'},'What’s on this day?'));
@@ -636,7 +742,7 @@ function renderPlan(app) {
     const def = P.days[k];
     const g = h('div',{className:'lift-group'});
     g.appendChild(h('div',{className:'lift-group-head',style:{color:col(def.tone)}},dot(def.tone),def.name,h('span',{className:'lift-group-sub'},def.muscles)));
-    exercisesFor(k, wNum, null).forEach((ex, j) => g.appendChild(h('div',{className:'lift-line'},h('span',{className:'lift-n'},ex.label),h('span',{className:'lift-name'},ex.name),ex.anchor?h('span',{className:'tag sm'},'Anchor'):null,ex.newThisBlock?h('span',{className:'tag sm tint'},'New'):null)));
+    exercisesFor(k, wNum, null).forEach((ex, j) => g.appendChild(h('button',{className:'lift-line tap',onClick:()=>openSheet({type:'move',week:wNum,ex,tone:def.tone})},h('span',{className:'lift-n'},ex.label),h('span',{className:'lift-name'},ex.name),ex.anchor?h('span',{className:'tag sm'},'Anchor'):null,ex.newThisBlock?h('span',{className:'tag sm tint'},'New'):null,MOVES.has(ex.id)?h('span',{className:'lift-play'},icon('chev',16)):null)));
     g.appendChild(h('div',{className:'lift-line core'},h('span',{className:'lift-n'},'+'),h('span',{className:'lift-name'},'Core: '+coreFor(k, wNum).map(c=>c.name).join(' · '))));
     lcard.appendChild(g);
   });
@@ -813,6 +919,28 @@ function renderSettingsScreen(app) {
   ck.appendChild(h('p',{className:'field-note'}, s.bells.length ? `When it's time to move up, the app suggests your next bell: ${s.bells.map(b=>`${b} ${s.units}`).join(' → ')}.` : `Add your bells so "move up" suggests one you actually own. Until then it adds ${unitStep()} ${s.units}.`));
   kb.appendChild(ck); body.appendChild(kb);
 
+  const rem = section('Reminders');
+  const cr = h('div',{className:'card'});
+  const r = reminderState();
+  if(!REMINDER_SERVER) {
+    cr.appendChild(h('div',{className:'opt-title'},'Not set up yet'));
+    cr.appendChild(h('p',{className:'field-note'},'Get a notification when today’s session isn’t done by a time you pick. It needs the small reminder service in server/reminders to be deployed first; then its address goes in js/config.js.'));
+  } else {
+    cr.appendChild(h('div',{className:'rem-row'},
+      h('div',{className:'rem-text'},
+        h('div',{className:'opt-title'}, r.on ? 'Reminders on' : 'Reminders off'),
+        h('div',{className:'opt-hint'}, r.on ? `If today’s session isn’t done by ${fmtClock(r.time)}, you’ll get one nudge. Rest days stay quiet.` : 'One nudge on training days, only if the session isn’t done yet.')),
+      h('button',{className: r.on ? 'btn-secondary sm' : 'btn-primary sm', style: r.on ? null : {background:'var(--tint)'}, onClick: r.on ? disableReminders : enableReminders}, r.on ? 'Turn off' : 'Turn on')));
+    cr.appendChild(h('div',{className:'field-label'},'Remind me at'));
+    const tIn = h('input',{className:'date-in',type:'time',id:'remind-time',value:r.time});
+    tIn.addEventListener('change',()=>{ if(!tIn.value) return; r.time = tIn.value; saveStore(); render(); });
+    cr.appendChild(tIn);
+    if(r.on) cr.appendChild(h('div',{className:'btn-row'},h('button',{className:'text-btn',onClick:testReminder},'Send a test notification'), r.testSent ? h('span',{className:'field-note ok'},'Sent — check your phone') : null));
+    cr.appendChild(h('p',{className:'field-note'}, isIOS() ? 'iPhone: works from the Home Screen app (iOS 16.4 or later).' : 'Works in Chrome, Edge, Firefox and Safari.'));
+  }
+  if(r.error) cr.appendChild(h('p',{className:'field-note err'}, r.error));
+  rem.appendChild(cr); body.appendChild(rem);
+
   const pref = section('Preferences');
   const c2 = h('div',{className:'card'});
   c2.appendChild(h('div',{className:'field-label'},'Units'));
@@ -932,6 +1060,8 @@ function renderLiftSession(body, wk, day, sess, units) {
       h('span',{className:'ex-now'}, sg.weight!=null ? `${sg.weight} ${units} × ${sg.reps.join(', ')}` : bw ? `${sg.reps.join(', ')} reps` : `${sg.reps.join(', ')} reps · find a bell`)));
     if(open) {
       const det = h('div',{className:'ex-details'});
+      const fig = MOVES.figure(ex.id, tone);
+      if(fig) det.appendChild(h('div',{className:'mv-box'}, fig));
       det.appendChild(h('p',{className:'ex-cue'},ex.cue));
       if(ex.spine) det.appendChild(h('p',{className:'ex-spine'},ex.spine));
       det.appendChild(h('p',{className:'ex-hint'},sg.text));
@@ -979,7 +1109,7 @@ function renderLiftSession(body, wk, day, sess, units) {
   const core = h('div',{className:`card${sess.coreDone?' checked':''}`});
   core.appendChild(h('div',{className:'card-fold static'},h('span',{className:'card-title'},`Core finisher · ${P.meta.coreMinutes} min`),h('button',{className:`set-check${sess.coreDone?' done':''}`,'aria-label':'Core done',onClick:()=>{const s=touchSession(day.key); s.coreDone=!s.coreDone; saveStore(); render();}},icon('check',18))));
   const cl = h('div',{className:'mini-list'});
-  coreFor(day.kind, wNum).forEach(c => cl.appendChild(h('div',{className:'mini-row col'},h('div',{className:'mini-top'},h('span',{className:'mini-name'},c.name),h('span',{className:'mini-dur'},c.target)),h('div',{className:'mini-note'},c.cue))));
+  coreFor(day.kind, wNum).forEach(c => { const fig = MOVES.figure(c.id, 'lavender'); cl.appendChild(h('div',{className:'mini-row core-row'}, fig ? h('div',{className:'mv-thumb'},fig) : null, h('div',{className:'core-text'},h('div',{className:'mini-top'},h('span',{className:'mini-name'},c.name),h('span',{className:'mini-dur'},c.target)),h('div',{className:'mini-note'},c.cue)))); });
   core.appendChild(cl);
   body.appendChild(core);
 
@@ -1038,12 +1168,12 @@ function renderCardioSession(body, wk, day, sess) {
 /* ---------------- Boot ---------------- */
 function computeToday() {
   today = new Date();
-  const daysSinceStart = Math.floor((new Date(today.getFullYear(),today.getMonth(),today.getDate()) - startDate()) / MS_PER_DAY);
+  const daysSinceStart = daysBetween(startDate(), new Date(today.getFullYear(),today.getMonth(),today.getDate()));
   todayWeekIdx = Math.floor(daysSinceStart / 7);
   todayDowIdx = ((daysSinceStart % 7) + 7) % 7;
 }
 async function boot() {
-  try { P = await fetch('data/program.json?v=6').then(r => r.json()); }
+  try { P = await fetch('data/program.json?v=8').then(r => r.json()); }
   catch(e) { document.getElementById('app').textContent = 'Failed to load the program. Please reload.'; return; }
   WEEKS = P.meta.weeks;
   store = loadStore(); saveStore(); applyTheme();
@@ -1064,6 +1194,6 @@ async function boot() {
   window.addEventListener('keydown', e => { if(e.key==='Escape' && state.sheet) closeSheet(); });
 
   render();
-  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => { if(reminderState().on) syncReminders(); }).catch(()=>{});
 }
 boot();
