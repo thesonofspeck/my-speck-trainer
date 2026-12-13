@@ -946,7 +946,7 @@ function renderSettingsScreen(app) {
   const bellIn = h('input',{className:'date-in',type:'text',inputmode:'decimal',id:'bells',placeholder: s.units==='kg' ? 'e.g. 8, 12, 16, 20' : 'e.g. 15, 25, 35, 45',value:s.bells.join(', ')});
   bellIn.addEventListener('change',()=>{ s.bells = [...new Set(bellIn.value.split(/[ ,;]+/).map(Number).filter(n=>n>0))].sort((a,b)=>a-b); saveStore(); render(); });
   ck.appendChild(bellIn);
-  ck.appendChild(h('p',{className:'field-note'}, s.bells.length ? `When it's time to move up, the app suggests your next bell: ${s.bells.map(b=>`${b} ${s.units}`).join(' → ')}.` : `Add your bells so "move up" suggests one you actually own. Until then it adds ${unitStep()} ${s.units}.`));
+  ck.appendChild(h('p',{className:'field-note'}, s.bells.length ? `One of each is enough: every move uses a single bell. When it's time to move up, the app suggests your next one: ${s.bells.map(b=>`${b} ${s.units}`).join(' → ')}.` : `List each weight you own (one of each is enough; every move uses a single bell) so "move up" suggests one you actually have. Until then it adds ${unitStep()} ${s.units}.`));
   kb.appendChild(ck); body.appendChild(kb);
 
   const rem = section('Reminders');
@@ -1213,7 +1213,7 @@ function computeToday() {
   todayDowIdx = ((daysSinceStart % 7) + 7) % 7;
 }
 async function boot() {
-  try { P = await fetch('data/program.json?v=9').then(r => r.json()); }
+  try { P = await fetch('data/program.json?v=10').then(r => r.json()); }
   catch(e) { document.getElementById('app').textContent = 'Failed to load the program. Please reload.'; return; }
   WEEKS = P.meta.weeks;
   store = loadStore(); saveStore(); applyTheme();
