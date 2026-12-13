@@ -14,11 +14,14 @@
        f1:[x,y]         an ankle target, solved with IK (k1 = knee bend side, ±1)
      ft1                foot angle (90 = flat, toes forward)
      ls1 / ls2          arm length scale (foreshortening when an arm points at the camera)
+     lg1 / lg2          leg length scale (a bent knee pointing at the camera, in front views)
+     sp                 spine curve: + rounds the back (bulges up/back), − arches it
    Keyframes inherit from the previous one, so each only lists what changes.
 
    Callouts (anim.cl):
      { t:'ang',  f, j, a, b, txt }   arc at joint j between points a and b, shown while frame f is held
      { t:'line', f, a, b, txt }      dashed guide line, shown while frame f is held
+     { t:'note', f, at, txt }        plain text at a spot, shown while frame f is held
      { t:'path', from, to, pt, txt } the travel of the bell (or point pt) from frame `from` to `to`,
                                      labelled with its distance; always shown
    Points: hip, sh, head, el1, hand1, el2, hand2, knee1, ankle1, toe1, knee2, ankle2, toe2, bell, and
@@ -49,7 +52,7 @@ const MOVES = (() => {
   function limb(root, p, n, kind) {
     const isArm = kind==='arm';
     const a = isArm ? L.ua : L.th, b = isArm ? L.fa : L.sh;
-    const s = p['ls'+n] ?? 1;
+    const s = p[(isArm?'ls':'lg')+n] ?? 1; // foreshortening: ls for arms, lg for legs
     const tgt = p[(isArm?'w':'f')+n];
     if(tgt) return ik(root, tgt, a*s, b*s, p[(isArm?'e':'k')+n] ?? (isArm ? -1 : 1));
     const j = add(root, dir(p[(isArm?'ua':'th')+n], a*s));
@@ -76,7 +79,7 @@ const MOVES = (() => {
   // Fill defaults and work out every limb's angles, so any two keyframes can be blended.
   function prep(f) {
     if(f._ok) return f;
-    f.h = f.h ?? f.t; f.ls1 = f.ls1 ?? 1; f.ls2 = f.ls2 ?? 1; f.ft1 = f.ft1 ?? 90; f.ft2 = f.ft2 ?? 90;
+    f.h = f.h ?? f.t; f.sp = f.sp ?? 0; f.ls1 = f.ls1 ?? 1; f.ls2 = f.ls2 ?? 1; f.lg1 = f.lg1 ?? 1; f.lg2 = f.lg2 ?? 1; f.ft1 = f.ft1 ?? 90; f.ft2 = f.ft2 ?? 90;
     const j = joints(f);
     f._a = {};
     LIMBS.forEach(([, , a1, a2, jn, en]) => {
@@ -91,7 +94,7 @@ const MOVES = (() => {
     prep(a); prep(b);
     const o = { hip:[a.hip[0]+(b.hip[0]-a.hip[0])*x, a.hip[1]+(b.hip[1]-a.hip[1])*x], kb: x<0.5 ? a.kb : b.kb };
     ['t','h','ft1','ft2'].forEach(k => o[k] = lerpAng(a[k], b[k], x));
-    o.ls1 = a.ls1 + (b.ls1-a.ls1)*x; o.ls2 = a.ls2 + (b.ls2-a.ls2)*x;
+    o.sp = a.sp + (b.sp-a.sp)*x; o.ls1 = a.ls1 + (b.ls1-a.ls1)*x; o.ls2 = a.ls2 + (b.ls2-a.ls2)*x; o.lg1 = a.lg1 + (b.lg1-a.lg1)*x; o.lg2 = a.lg2 + (b.lg2-a.lg2)*x;
     LIMBS.forEach(([tg, sd, a1, a2]) => {
       if(a[tg] && b[tg]) { // both pinned: move the pin, so planted feet and hands stay put
         o[tg] = [a[tg][0]+(b[tg][0]-a[tg][0])*x, a[tg][1]+(b[tg][1]-a[tg][1])*x];
@@ -201,7 +204,7 @@ const MOVES = (() => {
     { ua1:0, fa1:0, ls1:1 }),
     ms:[800, 1000], hold:[700, 500],
     cl:[{ t:'path', from:0, to:1, txt:'press up over the shoulder', dx:10, dy:-8, in:14 },
-        { t:'ang', f:0, j:'el1', a:'sh', b:'hand1', txt:'elbow rests on the mat', at:[150,128], anchor:'middle' }] };
+        { t:'ang', f:0, j:'el1', a:'sh', b:'hand1', txt:'elbow rests on the mat', at:[48,122], anchor:'middle' }] };
   A.floor_triceps = { kb:'top', frames: chain(
     P(LIE, { hip:[120,143], ua1:350, fa1:255, ua2:350, fa2:255, f1:[154,146], f2:[154,146] }),
     { fa1:350, fa2:350 }),
@@ -299,13 +302,45 @@ const MOVES = (() => {
         { t:'line', f:1, a:'ankle2', b:'head', txt:'one long line, hips square', dx:-6, dy:-14, anchor:'middle' }] };
 
   // Front view: feet wide.
+  // Front view. Hands meet at the chest holding the bell, elbows out. The bending leg is
+  // foreshortened (lg1) because that knee points toward you, out over the toes.
   A.lateral_lunge = { kb:'hang', front:true, frames: chain(
-    P(STAND, { hip:[100,86], f1:[132,146], f2:[68,146], k1:-1, k2:1, ft1:90, ft2:270, ua1:200, fa1:150, ua2:160, fa2:210 }),
-    { hip:[124,112], t:-8, h:-4, k1:1 }),
+    P(STAND, { hip:[97,84], f1:[128,146], f2:[66,146], k1:-1, k2:1, ft1:105, ft2:255,
+      w1:[97,62], w2:[97,62], e1:-1, e2:1, ua1:null, fa1:null, ua2:null, fa2:null }),
+    { hip:[126,113], t:-6, h:-3, lg1:0.62, k1:1, w1:[121,92], w2:[121,92] }),
     ms:[1000, 900], hold:[300, 900],
-    cl:[{ t:'path', from:0, to:1, txt:'sit into one hip', at:[40,40], anchor:'middle' },
-        { t:'ang', f:1, j:'knee1', a:'hip', b:'ankle1', txt:'~90°', dx:8, dy:0 },
-        { t:'line', f:1, a:'hip', b:'ankle2', txt:'other leg straight', at:[40,116], anchor:'middle' }] };
+    cl:[{ t:'path', from:0, to:1, txt:'step out, sit into that hip', at:[36,22], anchor:'middle', in:14 },
+        { t:'note', f:1, at:[170,124], txt:'knee over the toes' },
+        { t:'line', f:1, a:'hip', b:'ankle2', txt:'other leg straight', at:[44,112], anchor:'middle' },
+        { t:'note', f:0, at:[150,8], txt:'feet wide, toes slightly out' }] };
+
+  /* ---------- warm-up ---------- */
+  A.march = { kb:null, frames: chain(
+    P(STAND, { ua1:180, fa1:180, ua2:180, fa2:180 }),
+    { f1:null, th1:95, sh1:180, ua1:215, fa1:150, ua2:140, fa2:60 },
+    { f1:[100,146], ua1:180, fa1:180, ua2:180, fa2:180 },
+    { f2:null, th2:95, sh2:180, ua2:215, fa2:150, ua1:140, fa1:60 },
+    { f2:[100,146], ua1:180, fa1:180, ua2:180, fa2:180 }),
+    ms:[420, 420, 420, 420, 10], hold:[120, 60, 120, 60, 0],
+    cl:[{ t:'ang', f:1, j:'hip', a:'up', b:'knee1', txt:'knee to hip height', dx:10, dy:-16 },
+        { t:'note', f:3, at:[150,30], txt:'opposite arm swings' }] };
+  A.cat_cow = { kb:null, frames: chain(
+    P(FOURS),
+    { h:150, sp:7, hip:[72,111] },
+    { h:84, sp:0, hip:[72,113] },
+    { h:40, sp:-6, hip:[72,114] },
+    { h:84, sp:0, hip:[72,113] }),
+    ms:[1100, 900, 1100, 900, 10], hold:[200, 700, 200, 700, 0],
+    cl:[{ t:'note', f:1, at:[95,62], txt:'cat: round up, chin to chest' },
+        { t:'note', f:3, at:[95,62], txt:'cow: chest forward, look ahead' },
+        { t:'note', f:0, at:[95,62], txt:'slow, pain-free range' }] };
+  A.hinge_drill = { kb:null, frames: chain(
+    P(STAND, { w1:[106,82], w2:[106,82], e1:1, e2:1 }),
+    { hip:[72,86], t:72, h:66, w1:[78,88], w2:[78,88] }),
+    ms:[1100, 1000], hold:[300, 700],
+    cl:[{ t:'path', from:0, to:1, pt:'hip', txt:'hips back, not down', at:[44,60], anchor:'middle', in:8 },
+        { t:'line', f:1, a:'hip', b:'head', txt:'flat back', at:[124,40], anchor:'middle' },
+        { t:'ang', f:1, j:'knee1', a:'hip', b:'ankle1', txt:'soft knees', dx:10, dy:16 }] };
 
   /* ---------- core ---------- */
   A.dead_bug = { kb:null, frames: chain(
@@ -379,6 +414,7 @@ const MOVES = (() => {
     dead_bug:'dead_bug', plank:'plank', side_plank:'side_plank', bird_dog:'bird_dog',
     suitcase_hold:'suitcase_hold', suitcase_march:'suitcase_march', goblet_hold:'goblet_march',
     farmer_carry:'carry', plank_shoulder_tap:'plank_tap',
+    wu_march:'march', wu_cat_cow:'cat_cow', wu_hinge:'hinge_drill',
   };
 
   /* ---------- drawing ---------- */
@@ -392,7 +428,9 @@ const MOVES = (() => {
     mk('far', 'g', { class:'mv-far' });
     ['ua2','fa2','th2','sh2','ft2'].forEach(n => mk(n, 'line', {}, g.far));
     mk('near', 'g', { class:'mv-near' });
-    ['th1','sh1','ft1','torso','neck'].forEach(n => mk(n, 'line', {}, g.near));
+    ['th1','sh1','ft1'].forEach(n => mk(n, 'line', {}, g.near));
+    mk('torso', 'path', { class:'mv-torso' }, g.near);
+    mk('neck', 'line', {}, g.near);
     mk('head', 'circle', { r:L.head, class:'mv-head' }, g.near);
     ['ua1','fa1'].forEach(n => mk(n, 'line', {}, g.near));
     mk('bell', 'g', { class:'mv-bell' });
@@ -415,7 +453,12 @@ const MOVES = (() => {
 
   function draw(g, anim, pose) {
     const j = joints(pose);
-    setLine(g.torso, j.hip, j.sh); setLine(g.neck, j.sh, j.neck);
+    { // the torso is a curve so cat-cow and rounding can show; sp = 0 draws it straight
+      const d = [j.sh[0]-j.hip[0], j.sh[1]-j.hip[1]], len = Math.hypot(...d) || 1, k = 2*(pose.sp||0)/len;
+      const c = [(j.hip[0]+j.sh[0])/2 + d[1]*k, (j.hip[1]+j.sh[1])/2 - d[0]*k];
+      g.torso.setAttribute('d', `M${f1(j.hip[0])} ${f1(j.hip[1])} Q${f1(c[0])} ${f1(c[1])} ${f1(j.sh[0])} ${f1(j.sh[1])}`);
+    }
+    setLine(g.neck, j.sh, j.neck);
     g.head.setAttribute('cx', f1(j.head[0])); g.head.setAttribute('cy', f1(j.head[1]));
     setLine(g.ua1, j.sh, j.el1); setLine(g.fa1, j.el1, j.hand1);
     setLine(g.ua2, j.sh, j.el2); setLine(g.fa2, j.el2, j.hand2);
@@ -503,6 +546,8 @@ const MOVES = (() => {
         g.appendChild(el('path', { class:'mv-arc', d:`M${f1(s1[0])} ${f1(s1[1])} A${r} ${r} 0 0 ${sweep} ${f1(s2[0])} ${f1(s2[1])}` }));
         const at = c.at || [J[0] + (c.dx||8), J[1] + (c.dy||0)];
         label(g, at[0], at[1], [{ s:c.txt }], c.anchor);
+      } else if(c.t==='note') {
+        label(g, c.at[0], c.at[1], [{ s:c.txt }], c.anchor || 'middle');
       } else if(c.t==='line') {
         let a = pointOf(c.a, pose, anim), b = pointOf(c.b, pose, anim);
         // Draw the guide beside the body rather than on top of it: shifted up, or left if it's upright.
