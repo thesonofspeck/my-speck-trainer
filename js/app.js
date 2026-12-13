@@ -1067,7 +1067,16 @@ function renderLiftSession(body, wk, day, sess, units) {
   if(state.warmupOpen===null) state.warmupOpen = liftSessionsDone() < 2;
   const wu = h('div',{className:'card'});
   wu.appendChild(h('button',{className:'card-fold',onClick:()=>{state.warmupOpen=!state.warmupOpen;render();}},h('span',{className:'card-title'},`Warm-up · ${P.meta.warmupMinutes} min`),h('span',{className:`arrow${state.warmupOpen?' open':''}`},icon('chev',18))));
-  if(state.warmupOpen) { const l = h('div',{className:'mini-list'}); P.warmup.forEach(x => l.appendChild(h('div',{className:'mini-row'},h('span',{className:'mini-name'},x.name),h('span',{className:'mini-dur'},x.dur)))); wu.appendChild(l); }
+  if(state.warmupOpen) {
+    const l = h('div',{className:'mini-list'});
+    P.warmup.forEach(x => {
+      // "first" stands for today's first exercise, done with a light bell.
+      const id = x.id==='first' ? exs[0].id : x.id, name = x.id==='first' ? `${exs[0].name}, light bell` : x.name;
+      const fig = id ? MOVES.figure(id, 'gray', { units, small:true }) : null;
+      l.appendChild(h('div',{className:'mini-row core-row'}, fig ? h('div',{className:'mv-thumb'},fig) : null,
+        h('div',{className:'core-text'},h('div',{className:'mini-top'},h('span',{className:'mini-name'},name),h('span',{className:'mini-dur'},x.dur)),x.note?h('div',{className:'mini-note'},x.note):null)));
+    });
+    wu.appendChild(l); }
   body.appendChild(wu);
 
   // Find the next set to do (first not-done set, in order)
@@ -1213,7 +1222,7 @@ function computeToday() {
   todayDowIdx = ((daysSinceStart % 7) + 7) % 7;
 }
 async function boot() {
-  try { P = await fetch('data/program.json?v=11').then(r => r.json()); }
+  try { P = await fetch('data/program.json?v=12').then(r => r.json()); }
   catch(e) { document.getElementById('app').textContent = 'Failed to load the program. Please reload.'; return; }
   WEEKS = P.meta.weeks;
   store = loadStore(); saveStore(); applyTheme();

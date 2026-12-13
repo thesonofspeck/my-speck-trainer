@@ -332,7 +332,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 
 /* ---------- movement figures ---------- */
 .mv { display: block; width: 100%; height: auto; aspect-ratio: 200 / 168; color: var(--label); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.mv .mv-fig line { stroke: currentColor; stroke-width: 4.6; stroke-linecap: round; }
+.mv .mv-fig line, .mv .mv-fig .mv-torso { fill: none; stroke: currentColor; stroke-width: 4.6; stroke-linecap: round; }
 .mv .mv-far line { opacity: 0.3; }
 .mv .mv-fig.front .mv-far line { opacity: 1; }
 .mv .mv-head { fill: var(--bg-2); stroke: currentColor; stroke-width: 3.6; }

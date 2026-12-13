@@ -93,34 +93,40 @@
  ],
  "warmup": [
   {
-   "name": "March or jumping jacks",
+   "name": "March in place",
    "dur": "1:00",
-   "note": "Get warm before you touch a bell"
+   "note": "Knees up, arms swinging. Jumping jacks work too.",
+   "id": "wu_march"
   },
   {
    "name": "Cat-cow (on the mat)",
    "dur": "×8",
-   "note": "Gentle, pain-free range only"
+   "note": "Gentle, pain-free range only",
+   "id": "wu_cat_cow"
   },
   {
    "name": "Hip hinge drill (hands on hips)",
    "dur": "×10",
-   "note": "Push the hips back, flat back, stand tall"
+   "note": "Push the hips back, flat back, stand tall",
+   "id": "wu_hinge"
   },
   {
    "name": "Kettlebell halo, light",
    "dur": "×5 each way",
-   "note": "Ribs down, slow circles around the head"
+   "note": "Ribs down, slow circles around the head",
+   "id": "kb_halo"
   },
   {
    "name": "Glute bridge",
    "dur": "×10",
-   "note": "Squeeze at the top"
+   "note": "Squeeze at the top",
+   "id": "bw_glute_bridge"
   },
   {
    "name": "First exercise, light bell",
    "dur": "1 set",
-   "note": "Lightest bell, groove the pattern"
+   "note": "Lightest bell, groove the pattern",
+   "id": "first"
   }
  ],
  "days": {
