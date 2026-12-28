@@ -1,6 +1,6 @@
-const CACHE = 'speck-kb-v16';
+const CACHE = 'speck-kb-v17';
 const STATE = 'speck-state'; // written by the app: this month's plan, for wording reminders
-const ASSETS = ['./', './index.html', './css/style.css?v=16', './js/config.js?v=16', './js/moves.js?v=16', './js/app.js?v=16', './data/program.json?v=16', './manifest.json', './icons/icon.svg'];
+const ASSETS = ['./', './index.html', './css/style.css?v=17', './js/config.js?v=17', './js/moves.js?v=17', './js/app.js?v=17', './data/program.json?v=17', './manifest.json', './icons/icon.svg', './icons/icon-180.png', './icons/icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -40,7 +40,7 @@ self.addEventListener('push', e => {
         else { title = 'We noticed you haven’t trained yet'; body = `${name} is still open. 30 minutes, or just the A pair. It still counts.`; }
       }
     } catch {}
-    await self.registration.showNotification(title, { body, icon: 'icons/icon.svg', badge: 'icons/icon.svg', tag: 'daily-reminder', renotify: true, data: { url: './' } });
+    await self.registration.showNotification(title, { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'daily-reminder', renotify: true, data: { url: './' } });
   })());
 });
 self.addEventListener('notificationclick', e => {
