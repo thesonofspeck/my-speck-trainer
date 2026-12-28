@@ -1143,9 +1143,29 @@ function renderLiftSession(body, wk, day, sess, units) {
       const row = h('div',{className:`set${cur.done?' done':''}${isNext?' next':''}${bw?' bw':''}`});
       const isMax = amrap && si===sets-1;
       row.appendChild(h('span',{className:`set-n${isMax?' max':''}`}, isMax ? 'MAX' : String(si+1)));
-      const wIn = h('input',{className:'set-in',id:`${day.key}-${ex.id}-${si}-w`,type:'number',inputmode:'decimal',step:'0.5',min:'0','aria-label':`Set ${si+1} weight`,placeholder: sg.weight!=null ? String(sg.weight) : '–'});
-      if(cur.w!=null) wIn.value = cur.w;
-      wIn.addEventListener('input',()=>{ setSetField(day.key, ex.id, si, 'w', wIn.value); scheduleNextPlan(); });
+      // With bells picked in Settings, the weight is a choice of those bells; otherwise type it.
+      const owned = store.settings.bells;
+      let wIn;
+      if(owned.length) {
+        const opts = [...new Set([...owned, ...(cur.w!=null ? [cur.w] : [])])].sort((a,b)=>a-b);
+        // Same bell for every set: an earlier set's bell carries down, else the suggestion.
+        const earlier = logged.slice(0, si).map(x => x && x.w).filter(w => w!=null).pop();
+        const pre = cur.w ?? earlier ?? (opts.includes(sg.weight) ? sg.weight : null);
+        wIn = h('select',{className:`set-in set-sel${cur.w==null?' sug':''}`,id:`${day.key}-${ex.id}-${si}-w`,'aria-label':`Set ${si+1} weight`},
+          h('option',{value:''},'–'), ...opts.map(b => h('option',{value:String(b)}, String(b))));
+        wIn.value = pre!=null ? String(pre) : '';
+        wIn.addEventListener('change',()=>{
+          wIn.classList.remove('sug'); setSetField(day.key, ex.id, si, 'w', wIn.value); scheduleNextPlan();
+          for(let k=si+1; k<sets; k++) { // carry the pick down to later sets not logged yet
+            const el = document.getElementById(`${day.key}-${ex.id}-${k}-w`);
+            if(el && el.classList.contains('sug') && !(logged[k]||{}).done && [...el.options].some(o => o.value===wIn.value)) el.value = wIn.value;
+          }
+        });
+      } else {
+        wIn = h('input',{className:'set-in',id:`${day.key}-${ex.id}-${si}-w`,type:'number',inputmode:'decimal',step:'0.5',min:'0','aria-label':`Set ${si+1} weight`,placeholder: sg.weight!=null ? String(sg.weight) : '–'});
+        if(cur.w!=null) wIn.value = cur.w;
+        wIn.addEventListener('input',()=>{ setSetField(day.key, ex.id, si, 'w', wIn.value); scheduleNextPlan(); });
+      }
       const rIn = h('input',{className:'set-in',id:`${day.key}-${ex.id}-${si}-r`,type:'number',inputmode:'numeric',step:'1',min:'0','aria-label':`Set ${si+1} reps`,placeholder: amrap && si===sets-1 ? `${sg.reps[si]}+` : String(sg.reps[si])});
       if(cur.r!=null) rIn.value = cur.r;
       rIn.addEventListener('input',()=>{ setSetField(day.key, ex.id, si, 'r', rIn.value); scheduleNextPlan(); });
@@ -1244,7 +1264,7 @@ function computeToday() {
   todayDowIdx = ((daysSinceStart % 7) + 7) % 7;
 }
 async function boot() {
-  try { P = await fetch('data/program.json?v=14').then(r => r.json()); }
+  try { P = await fetch('data/program.json?v=15').then(r => r.json()); }
   catch(e) { document.getElementById('app').textContent = 'Failed to load the program. Please reload.'; return; }
   WEEKS = P.meta.weeks;
   store = loadStore(); saveStore(); applyTheme();
