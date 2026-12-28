@@ -568,7 +568,7 @@ const MOVES = (() => {
 
   function makeSvg(anim, tone, opts) {
     const svg = el('svg', { viewBox:'0 -12 200 168', class:`mv${opts.small?' small':''}`, role:'img' });
-    if(tone) svg.style.setProperty('--mv-tone', `var(--tone-${tone})`);
+    if(tone) { svg.style.setProperty('--mv-tone', `var(--tone-${tone})`); svg.style.setProperty('--mv-ink', `var(--ink-${tone})`); }
     (anim.props||[]).forEach(p => {
       if(p.type==='wall') svg.appendChild(el('rect', { class:'mv-prop', x:p.x, y:4, width:7, height:FLOOR-4, rx:2 }));
     });

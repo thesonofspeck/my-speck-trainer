@@ -1,0 +1,9 @@
+{
+  "name": "MySpeckTrainer",
+  "deliberate": {
+    "type-default-face": "The owner asked for an Apple-styled app on 2026-12-28. SF Pro is the iPhone's own typeface.",
+    "look-glass-and-glow": "iOS 26 puts glass on floating navigation. Content has no glass, glow or gradient.",
+    "look-framework-default": "The match comes from the system font, grey grouped background and blue controls, which are iOS conventions the owner asked for.",
+    "layout-glass": "Used only on the tab bar, floating buttons and rest timer, with content scrolling beneath."
+  }
+}

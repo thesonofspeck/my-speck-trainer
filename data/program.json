@@ -34,7 +34,7 @@
    "rpe": "7-8",
    "rest": "45s",
    "focus": "Find your bells. Sets 1 and 2 stop at the target reps with 2 left in the tank. Set 3 is a max set: same bell, as many good reps as you can. It ends when form slips, not when you can't move.",
-   "tone": "sage"
+   "tone": "green"
   },
   {
    "id": 2,
@@ -61,7 +61,7 @@
    "rpe": "8",
    "rest": "60s",
    "focus": "When sets 1 and 2 both hit 12 and your max set gets 14 or more, move up a bell and start again at 8. Otherwise add a rep.",
-   "tone": "gold"
+   "tone": "orange"
   },
   {
    "id": 3,
@@ -88,7 +88,7 @@
    "rpe": "8",
    "rest": "60s",
    "focus": "Heavier bells where you have them. Max sets still end at the first ugly rep. Week 12 is 2 easy sets, no max set: recover, then start the next cycle.",
-   "tone": "rose"
+   "tone": "red"
   }
  ],
  "warmup": [
@@ -134,7 +134,7 @@
    "name": "Legs · Squat",
    "short": "Squat",
    "muscles": "Quads · Glutes · Calves",
-   "tone": "rose",
+   "tone": "red",
    "exercises": [
     {
      "slot": "sq_main",
@@ -326,7 +326,7 @@
    "name": "Upper · Press",
    "short": "Press",
    "muscles": "Chest · Shoulders · Triceps · Core",
-   "tone": "sky",
+   "tone": "indigo",
    "exercises": [
     {
      "slot": "pr_floor",
@@ -601,7 +601,7 @@
    "name": "Legs · Hinge",
    "short": "Hinge",
    "muscles": "Glutes · Hamstrings · Hips",
-   "tone": "gold",
+   "tone": "orange",
    "exercises": [
     {
      "slot": "hi_main",
@@ -799,7 +799,7 @@
    "name": "Upper · Pull",
    "short": "Pull",
    "muscles": "Back · Rear shoulders · Biceps · Core",
-   "tone": "lavender",
+   "tone": "purple",
    "exercises": [
     {
      "slot": "pu_row",
@@ -1077,7 +1077,7 @@
    "name": "Easy Cardio",
    "short": "Easy",
    "muscles": "30 min · steady, conversational",
-   "tone": "sage",
+   "tone": "green",
    "intensity": "easy",
    "options": [
     {
@@ -1115,7 +1115,7 @@
    "name": "Interval Cardio",
    "short": "Intervals",
    "muscles": "30 min · harder efforts with recovery",
-   "tone": "apricot",
+   "tone": "teal",
    "intensity": "hard",
    "options": [
     {
@@ -1279,19 +1279,19 @@
    "z": "Z2",
    "r": "130-145",
    "d": "Easy — talk in full sentences. Easy cardio days and walks.",
-   "tone": "sage"
+   "tone": "green"
   },
   {
    "z": "Z3",
    "r": "155-165",
    "d": "Moderate — a few words at a time",
-   "tone": "apricot"
+   "tone": "teal"
   },
   {
    "z": "Z4",
    "r": "165-175",
    "d": "Hard — only during intervals",
-   "tone": "rose"
+   "tone": "red"
   }
  ]
 }

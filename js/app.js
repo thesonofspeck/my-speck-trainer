@@ -98,7 +98,9 @@ function prevBell(w) {
 const isLiftKind = k => LIFT_KINDS.includes(k);
 const isCardioKind = k => CARDIO_KINDS.includes(k);
 const toneOf = kind => P.days[kind].tone;
-const col = tone => `var(--tone-${tone})`;
+const col = tone => `var(--tone-${tone})`;       // dots, rings, figures
+const ink = tone => `var(--ink-${tone})`;         // coloured text
+const fill = tone => `var(--fill-${tone})`;       // behind white text
 const tint = (tone, pct) => `color-mix(in srgb, var(--tone-${tone}) ${pct}%, transparent)`;
 
 /* ---------------- Week plans (which session lands on which day) ----------------
@@ -389,6 +391,9 @@ const ICONS = {
   plus: '<path d="M12 5.5v13M5.5 12h13"/>',
   edit: '<path d="M4 20h4.5L19 9.5 14.5 5 4 15.5V20z"/>',
   dash: '<path d="M6 12h12"/>',
+  bell: '<path d="M8.3 11.2L7.2 6.4a2.4 2.4 0 0 1 2.3-2.9h5a2.4 2.4 0 0 1 2.3 2.9l-1.1 4.8" stroke-width="2.3"/><path d="M12 9.2a6.4 6.4 0 0 0-4.6 10.9c.3.3.7.4 1.1.4h7c.4 0 .8-.1 1.1-.4A6.4 6.4 0 0 0 12 9.2z" fill="currentColor" stroke="none"/>',
+  calFill: '<path d="M7 4h10a4 4 0 0 1 4 4v.6H3V8a4 4 0 0 1 4-4zM3 10.4h18V17a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="currentColor" stroke="none"/><path d="M8 2.8v2.4M16 2.8v2.4" stroke-width="2.2"/>',
+  bars: '<path d="M5.5 18.5v-4M12 18.5v-13M18.5 18.5v-8.5" stroke-width="4.2"/>',
 };
 function icon(name, size) {
   const el = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -399,7 +404,7 @@ function icon(name, size) {
   return el;
 }
 const dot = (tone, cls) => h('span',{className:`dot${cls?' '+cls:''}`,style:{background:col(tone)}});
-function checkDot(tone) { const d = h('span',{className:'dot done',style:{background:col(tone)}}); d.appendChild(icon('check',14)); return d; }
+function checkDot(tone) { const d = h('span',{className:'dot done',style:{background:fill(tone)}}); d.appendChild(icon('check',14)); return d; }
 
 /* ---------------- Rest timer (outside the re-rendered tree) ---------------- */
 const timer = { remaining:0, total:0, id:null };
@@ -472,20 +477,37 @@ function render() {
 
   requestAnimationFrame(()=>{
     if(viewChanged) window.scrollTo(0, 0); else window.scrollTo(0, savedScroll);
+    syncNav();
     if(viewChanged && state.tab==='plan' && !state.screen) { const b = document.querySelector('.wk-chip.active'); if(b) b.scrollIntoView({behavior:'instant',inline:'center',block:'nearest'}); }
   });
 }
 
 function tabbar() {
   const bar = h('nav',{className:'tabbar',role:'tablist'});
-  [{id:'today',ic:'sun',label:'Today'},{id:'plan',ic:'calendar',label:'Plan'},{id:'progress',ic:'chart',label:'Progress'}].forEach(t => {
+  [{id:'today',ic:'bell',label:'Today'},{id:'plan',ic:'calFill',label:'Plan'},{id:'progress',ic:'bars',label:'Progress'}].forEach(t => {
     bar.appendChild(h('button',{className:`tab${state.tab===t.id?' active':''}`,role:'tab','aria-selected':state.tab===t.id?'true':'false',onClick:()=>{state.tab=t.id;render();}},icon(t.ic,24),h('span',{className:'tab-label'},t.label)));
   });
   return bar;
 }
+// Tab roots: large title in the content; the small centred title fades in once it scrolls away.
 function largeTitle(title, sub, trailing) {
-  return h('header',{className:'lt'},h('div',{className:'lt-row'},h('div',{className:'lt-text'},h('h1',{className:'lt-title'},title),sub?h('div',{className:'lt-sub'},sub):null),trailing||null));
+  const f = document.createDocumentFragment();
+  f.appendChild(h('div',{className:'nav root','aria-hidden':'true'},h('span',{className:'nav-title'},title)));
+  f.appendChild(h('header',{className:'lt'},h('div',{className:'lt-row'},h('h1',{className:'lt-title'},title),trailing||null),sub?h('div',{className:'lt-sub'},sub):null));
+  return f;
 }
+// Pushed screens: glass back button, centred title on scroll, optional glass button on the right.
+function pushedHeader(title, sub, { back='Back', trailing=null, color=null }={}) {
+  const f = document.createDocumentFragment();
+  f.appendChild(h('div',{className:'nav'},
+    h('button',{className:'icon-btn glass back','aria-label':`Back to ${back}`,onClick:closeScreen},icon('back',24)),
+    h('span',{className:'nav-title','aria-hidden':'true'},title),
+    trailing || h('span',{className:'nav-gap'})));
+  f.appendChild(h('header',{className:'lt pushed'},h('h1',{className:'lt-title',style:color?{color}:null},title),sub?h('div',{className:'lt-sub'},sub):null));
+  return f;
+}
+const syncNav = () => document.body.classList.toggle('scrolled', window.scrollY > 44);
+window.addEventListener('scroll', syncNav, { passive:true });
 function section(title, trailing) { const s = h('section',{className:'sec'}); if(title) s.appendChild(h('div',{className:'sec-head'},h('h2',{className:'sec-title'},title),trailing||null)); return s; }
 function todayInfo() {
   if(todayWeekIdx < 0) return { kind:'before' };
@@ -528,17 +550,19 @@ function heroCard(t, wk) {
     const lift = isLiftKind(day.kind);
     const prog = lift ? sessionProgress(day.kind, wk.week, sess) : null;
     const est = lift ? estimateMinutes(day.kind, wk.week, sess) : null;
-    card.style.background = `linear-gradient(160deg, ${tint(tone,22)}, ${tint(tone,6)}), var(--bg-2)`;
-    card.appendChild(h('div',{className:'eyebrow',style:{color:col(tone)}}, sess.done ? 'Completed' : 'Today’s session'));
+    card.appendChild(h('div',{className:'eyebrow',style:{color:ink(tone)}}, sess.done ? 'Completed' : 'Today’s session'));
     card.appendChild(h('div',{className:'hero-title'},def.name));
     card.appendChild(h('div',{className:'hero-sub'},def.muscles));
+    // The first lift of the day, moving, so you know what you're walking into.
+    const lead = lift ? MOVES.figure(exercisesFor(day.kind, wk.week, sess)[0].id, tone, { units: store.settings.units, small:true }) : null;
+    if(lead) { card.classList.add('has-fig'); card.appendChild(h('div',{className:'hero-fig'}, lead)); }
     const chips = h('div',{className:'chips'});
     if(lift) { const np = new Set(exercisesFor(day.kind, wk.week, sess).map(e=>e.pair)).size; chips.appendChild(chip(`~${est.total} min`)); chips.appendChild(chip(setsLabel(wk.week))); chips.appendChild(chip(`${np} supersets${hasCore(day.kind)?' + core':''}`)); }
     else { const o = def.options.find(x=>x.id===sess.choice) || cardioPickFor(day.kind, wk.week); chips.appendChild(chip(`${P.meta.sessionMinutes} min`)); chips.appendChild(chip(o.name)); }
     card.appendChild(chips);
     if(lift && prog.done>0 && !sess.done) card.appendChild(h('div',{className:'prog'},h('div',{className:'prog-bar'},h('div',{className:'prog-fill',style:{width:`${Math.round(prog.done/prog.total*100)}%`,background:col(tone)}})),h('span',{className:'prog-text'},`${prog.done}/${prog.total} sets`)));
     const label = sess.done ? 'View session' : (lift && prog.done>0) ? 'Continue' : 'Start';
-    card.appendChild(h('button',{className:`btn-primary${sess.done?' quiet':''}`,style: sess.done?null:{background:col(tone)},onClick:()=>openSession(wk.week, t.di, 'today')}, sess.done ? icon('check',20) : null, label));
+    card.appendChild(h('button',{className:`btn-primary${sess.done?' quiet':''}`,style: sess.done?null:{background:fill(tone)},onClick:()=>openSession(wk.week, t.di, 'today')}, sess.done ? icon('check',20) : null, label));
   } else if(t.kind==='in') {
     const nx = nextKeySession(wk.week, t.di);
     card.appendChild(h('div',{className:'eyebrow'},'Rest day'));
@@ -579,7 +603,7 @@ function walkCard(wk) {
       h('div',{className:'card-title'},'Walks'),
       h('div',{className:'walk-sub'}, `${n ? `${n} today · ` : ''}${inCycle ? `${week} this week` : 'Any length counts'}${inCycle && goal ? ` · goal ${goal}+` : ''}`)),
     n ? h('button',{className:'pill-btn','aria-label':'Remove a walk',onClick:()=>{ addWalk(todayIso,-1); render(); }},icon('dash',18)) : null,
-    h('button',{className:'btn-primary sm walk-add',style:{background:col('sage')},onClick:()=>{ addWalk(todayIso,1); if(navigator.vibrate) navigator.vibrate(20); render(); }},icon('plus',18),'Walk')));
+    h('button',{className:'btn-primary sm walk-add',style:{background:fill('green')},onClick:()=>{ addWalk(todayIso,1); if(navigator.vibrate) navigator.vibrate(20); render(); }},icon('plus',18),'Walk')));
   if(inCycle && goal) {
     const dots = h('div',{className:'walk-dots'});
     for(let i=0; i<Math.max(goal, week); i++) dots.appendChild(h('span',{className:`walk-dot${i<week?' on':''}`}));
@@ -616,7 +640,7 @@ function sessionList(wk, from) {
     const row = h('button',{className:`row${sess.done?' done':''}`,onClick:()=>openSession(wk.week, day.dow, from)});
     row.appendChild(sess.done ? checkDot(def.tone) : dot(def.tone,'lg'));
     row.appendChild(h('div',{className:'row-body'},
-      h('div',{className:'row-title'},def.name, isToday ? h('span',{className:'tag',style:{color:col(def.tone),background:tint(def.tone,14)}},'Today') : null),
+      h('div',{className:'row-title'},def.name, isToday ? h('span',{className:'tag',style:{color:ink(def.tone),background:tint(def.tone,14)}},'Today') : null),
       h('div',{className:'row-sub'},`${day.dowName}, ${day.date} · ${sessionMeta(day, wk.week)}`),
     ));
     row.appendChild(h('span',{className:'row-trail'}, sess.done ? 'Done' : (lift && prog.done>0 ? `${prog.done}/${prog.total}` : null), icon('chev',18)));
@@ -662,7 +686,7 @@ function renderSheet() {
     if(fig) panel.appendChild(h('div',{className:'mv-box lg'}, fig));
     panel.appendChild(h('p',{className:'ex-cue'},ex.cue));
     if(ex.spine) panel.appendChild(h('p',{className:'ex-spine'},ex.spine));
-    panel.appendChild(h('div',{className:'sheet-foot'},h('button',{className:'btn-primary sm',style:{background:'var(--tint)'},onClick:closeSheet},'Done')));
+    panel.appendChild(h('div',{className:'sheet-foot'},h('button',{className:'btn-primary sm',style:{background:'var(--fill-blue)'},onClick:closeSheet},'Done')));
   }
   else if(sh.type==='day') {
     const day = wk.days[sh.dow];
@@ -706,7 +730,7 @@ function renderSheet() {
         const sel = v===d;
         const other = KINDS.find(o => o!==k && wk.plan[o]===d);
         const b = h('button',{className:`seg${sel?' on':''}${other?' taken':''}`,'aria-label':`${DOW[d]}${other?' ('+P.days[other].name+')':''}`,onClick:()=>{ assignDay(sh.week, d, k); render(); }},DOW1[d]);
-        if(sel) { b.style.background = col(def.tone); }
+        if(sel) { b.style.background = fill(def.tone); }
         else if(other) { b.appendChild(h('span',{className:'seg-dot',style:{background:col(P.days[other].tone)}})); }
         seg.appendChild(b);
       }
@@ -716,7 +740,7 @@ function renderSheet() {
     });
     const foot = h('div',{className:'sheet-foot'});
     if(isWeekEdited(sh.week)) foot.appendChild(h('button',{className:'text-btn',onClick:()=>{ resetWeek(sh.week); render(); }},'Reset to usual schedule'));
-    foot.appendChild(h('button',{className:'btn-primary sm',style:{background:'var(--tint)'},onClick:closeSheet},'Done'));
+    foot.appendChild(h('button',{className:'btn-primary sm',style:{background:'var(--fill-blue)'},onClick:closeSheet},'Done'));
     panel.appendChild(foot);
   }
   wrap.appendChild(panel);
@@ -733,7 +757,7 @@ function renderPlan(app) {
   const tl = h('div',{className:'timeline'});
   P.blocks.forEach(b => {
     const cur = b.weeks.includes(wNum);
-    const seg = h('button',{className:`tl-seg${cur?' cur':''}`,style:{flex:b.weeks.length,background: cur ? tint(b.tone,22) : tint(b.tone,8), color: col(b.tone)},onClick:()=>{state.week=b.weeks[0]-1;render();}},
+    const seg = h('button',{className:`tl-seg${cur?' cur':''}`,style:{flex:b.weeks.length,background: cur ? tint(b.tone,24) : tint(b.tone,12), color: ink(b.tone)},onClick:()=>{state.week=b.weeks[0]-1;render();}},
       h('span',{className:'tl-name'},b.name),h('span',{className:'tl-weeks'},`Wk ${b.weeks[0]}–${b.weeks[b.weeks.length-1]}`));
     tl.appendChild(seg);
   });
@@ -744,8 +768,8 @@ function renderPlan(app) {
   for(let i=0;i<WEEKS;i++) {
     const b = getBlock(i+1), isCurr = i===todayWeekIdx, active = state.week===i;
     const c = h('button',{className:`wk-chip${active?' active':''}${isCurr?' now':''}`,onClick:()=>{state.week=i;render();}},String(i+1));
-    if(active) { c.style.background = col(b.tone); }
-    else if(isCurr) { c.style.boxShadow = `inset 0 0 0 1.5px ${col(b.tone)}`; c.style.color = col(b.tone); }
+    if(active) { c.style.background = fill(b.tone); }
+    else if(isCurr) { c.style.boxShadow = `inset 0 0 0 1.5px ${col(b.tone)}`; c.style.color = ink(b.tone); }
     chips.appendChild(c);
   }
   app.appendChild(chips);
@@ -756,7 +780,7 @@ function renderPlan(app) {
   const card = h('div',{className:'card'});
   card.appendChild(h('div',{className:'card-row'},
     h('span',{className:'card-date'},`${wk.startDate} – ${wk.endDate}`),
-    h('span',{className:'tag',style:{color:col(block.tone),background:tint(block.tone,14)}},block.name)));
+    h('span',{className:'tag',style:{color:ink(block.tone),background:tint(block.tone,14)}},block.name)));
   const rx = h('div',{className:'chips'}); rx.appendChild(chip(setsLabel(wNum))); rx.appendChild(chip(`RPE ${block.rpe}`)); rx.appendChild(chip(`Rest ${block.rest}`)); card.appendChild(rx);
   card.appendChild(h('p',{className:'card-text'},block.focus));
   card.appendChild(h('div',{className:'prog'},h('div',{className:'prog-bar'},h('div',{className:'prog-fill',style:{width:`${stats.planned?Math.round(stats.done/stats.planned*100):0}%`,background:col(block.tone)}})),h('span',{className:'prog-text'},`${stats.done}/${stats.planned}`)));
@@ -771,7 +795,7 @@ function renderPlan(app) {
   LIFT_KINDS.forEach((k, i) => {
     const def = P.days[k];
     const g = h('div',{className:'lift-group'});
-    g.appendChild(h('div',{className:'lift-group-head',style:{color:col(def.tone)}},dot(def.tone),def.name,h('span',{className:'lift-group-sub'},def.muscles)));
+    g.appendChild(h('div',{className:'lift-group-head',style:{color:ink(def.tone)}},dot(def.tone),def.name,h('span',{className:'lift-group-sub'},def.muscles)));
     exercisesFor(k, wNum, null).forEach((ex, j) => g.appendChild(h('button',{className:'lift-line tap',onClick:()=>openSheet({type:'move',week:wNum,ex,tone:def.tone})},h('span',{className:'lift-n'},ex.label),h('span',{className:'lift-name'},ex.name),ex.anchor?h('span',{className:'tag sm'},'Anchor'):null,ex.newThisBlock?h('span',{className:'tag sm tint'},'New'):null,MOVES.has(ex.id)?h('span',{className:'lift-play'},icon('chev',16)):null)));
     if(hasCore(k)) g.appendChild(h('div',{className:'lift-line core'},h('span',{className:'lift-n'},'+'),h('span',{className:'lift-name'},'Core: '+coreFor(k, wNum).map(c=>c.name).join(' · '))));
     lcard.appendChild(g);
@@ -779,7 +803,7 @@ function renderPlan(app) {
   CARDIO_KINDS.forEach(k => {
     const def = P.days[k];
     const g = h('div',{className:'lift-group'});
-    g.appendChild(h('div',{className:'lift-group-head',style:{color:col(def.tone)}},dot(def.tone),def.name,h('span',{className:'lift-group-sub'},`${P.meta.sessionMinutes} min`)));
+    g.appendChild(h('div',{className:'lift-group-head',style:{color:ink(def.tone)}},dot(def.tone),def.name,h('span',{className:'lift-group-sub'},`${P.meta.sessionMinutes} min`)));
     g.appendChild(h('div',{className:'lift-line'},h('span',{className:'lift-n'},'→'),h('span',{className:'lift-name'},`This week: ${cardioPickFor(k, wNum).name}`)));
     lcard.appendChild(g);
   });
@@ -811,7 +835,7 @@ function renderProgress(app) {
   app.appendChild(largeTitle('Progress', `Cycle ${store.settings.cycle} · ${cs.done} of ${cs.planned} sessions`));
   const circumference = 2*Math.PI*26, dashoffset = circumference - (pct/100)*circumference;
   const ring = h('div',{className:'card ring-card'},
-    h('div',{className:'ring',innerHTML:`<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--fill-3)" stroke-width="6"/><circle class="ring-arc" cx="32" cy="32" r="26" fill="none" stroke="${col(curBlock.tone)}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${circumference}" stroke-dashoffset="${dashoffset}"/></svg><div class="ring-text">${pct}%</div>`}),
+    h('div',{className:'ring',innerHTML:`<svg width="76" height="76" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--fill-3)" stroke-width="8"/><circle class="ring-arc" cx="32" cy="32" r="26" fill="none" stroke="${col(curBlock.tone)}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circumference}" stroke-dashoffset="${dashoffset}"/></svg><div class="ring-text">${pct}%</div>`}),
     h('div',{className:'ring-info'},h('div',{className:'ring-label'},'Cycle progress'),h('div',{className:'ring-sub'},'4 kettlebell + 2 cardio a week. Skipped sessions don’t count against you.')));
   app.appendChild(h('div',{className:'pad'},ring));
   app.appendChild(renderConsistency());
@@ -821,7 +845,7 @@ function renderProgress(app) {
     const box = h('div',{className:'card'});
     box.appendChild(h('p',{className:'card-text'},'Start the next 12 weeks with the bells you have now. Your lift history carries over, so week 1 picks up where week 12 left off.'));
     if(state.cycleConfirm) {
-      box.appendChild(h('div',{className:'btn-row'},h('button',{className:'btn-primary sm',style:{background:'var(--tint)'},onClick:startNextCycle},`Confirm: start cycle ${store.settings.cycle+1}`),h('button',{className:'text-btn',onClick:()=>{state.cycleConfirm=false;render();}},'Cancel')));
+      box.appendChild(h('div',{className:'btn-row'},h('button',{className:'btn-primary sm',style:{background:'var(--fill-blue)'},onClick:startNextCycle},`Confirm: start cycle ${store.settings.cycle+1}`),h('button',{className:'text-btn',onClick:()=>{state.cycleConfirm=false;render();}},'Cancel')));
     } else box.appendChild(h('button',{className:'btn-secondary',onClick:()=>{state.cycleConfirm=true;render();}},`Start cycle ${store.settings.cycle+1}`));
     sec.appendChild(box); app.appendChild(sec);
   }
@@ -832,8 +856,8 @@ function renderConsistency() {
   const container = h('div',{className:'grid-wrap'});
   const labels = h('div',{className:'grid-labels'});
   const ABBR = { squat:'Sq', press:'Pr', hinge:'Hi', pull:'Pu', easy:'Ea', intervals:'In' };
-  KINDS.forEach(k => labels.appendChild(h('div',{className:'grid-label',style:{color:col(P.days[k].tone)}},ABBR[k])));
-  labels.appendChild(h('div',{className:'grid-label',style:{color:col('sage')}},'Wa'));
+  KINDS.forEach(k => labels.appendChild(h('div',{className:'grid-label',style:{color:ink(P.days[k].tone)}},ABBR[k])));
+  labels.appendChild(h('div',{className:'grid-label',style:{color:ink('green')}},'Wa'));
   container.appendChild(labels);
   const grid = h('div',{className:'grid',style:{gridTemplateColumns:`repeat(${WEEKS}, 1fr)`}});
   let good = 0, streak = 0, walks = 0;
@@ -848,7 +872,7 @@ function renderConsistency() {
       colEl.appendChild(cell);
     });
     const wn = walksInWeek(w); walks += wn;
-    colEl.appendChild(h('div',{className:`cell walk${wn?' done':''}`,style: wn?{background:tint('sage', Math.min(100, 25 + wn*15))}:null,title:`${wn} walks`}, wn ? String(wn) : ''));
+    colEl.appendChild(h('div',{className:`cell walk${wn?' done':''}`,style: wn?{background:tint('green', Math.min(100, 25 + wn*15))}:null,title:`${wn} walks`}, wn ? String(wn) : ''));
     if(st.good && w <= todayWeekIdx+1) good++;
     colEl.appendChild(h('div',{className:'grid-week'},String(w)));
     grid.appendChild(colEl);
@@ -902,18 +926,9 @@ function startNextCycle() {
 }
 
 /* ---------------- Settings screen ---------------- */
-function screenHeader(title, sub, trailing) {
-  const head = h('header',{className:'sh'});
-  head.appendChild(h('button',{className:'back',onClick:closeScreen},icon('back',22),h('span',null,'Back')));
-  const row = h('div',{className:'sh-row'});
-  row.appendChild(h('div',{className:'sh-text'},h('h1',{className:'sh-title'},title),sub?h('div',{className:'sh-sub'},sub):null));
-  if(trailing) row.appendChild(trailing);
-  head.appendChild(row);
-  return head;
-}
 function renderSettingsScreen(app) {
   const s = store.settings;
-  app.appendChild(screenHeader('Settings', 'Your week, bells, units, appearance'));
+  app.appendChild(pushedHeader('Settings', null, { back: state.screen.back ? 'session' : 'Today' }));
   const body = h('div',{className:'pad'});
 
   const sched = section('Usual week');
@@ -930,7 +945,7 @@ function renderSettingsScreen(app) {
         if(other) s.days[other] = v ?? null;
         s.days[k] = d; saveStore(); render();
       }},DOW1[d]);
-      if(sel) b.style.background = col(def.tone);
+      if(sel) b.style.background = fill(def.tone);
       else if(other) b.appendChild(h('span',{className:'seg-dot',style:{background:col(P.days[other].tone)}}));
       seg.appendChild(b);
     }
@@ -946,11 +961,12 @@ function renderSettingsScreen(app) {
   // Tap the bells you own. Kettlebells come in standard sizes, either in kg steps or in 5 lb steps.
   const toUnits = (v, from) => from===s.units ? v : from==='kg' ? Math.floor(v*2.2046+0.4) : Math.round(v/2.2046*2)/2;
   const SIZES = { kg:[4,6,8,10,12,14,16,18,20,24,28,32], lb:[5,10,15,20,25,30,35,40,45,50,55,60,70] };
-  state.bellSet ||= s.units;
+  // Reopen in the marking you last chose; older saves are read from the bells themselves.
+  state.bellSet ||= s.bellSet || (s.bells.length && s.bells.every(b => SIZES.kg.some(k => toUnits(k,'kg')===b)) ? 'kg' : s.units);
   const setBells = list => { s.bells = [...new Set(list.map(Number).filter(n => n > 0))].sort((a,b)=>a-b); saveStore(); render(); };
   const toggle = v => setBells(s.bells.includes(v) ? s.bells.filter(b => b!==v) : [...s.bells, v]);
   ck.appendChild(h('div',{className:'field-label'},'Your bells are marked in'));
-  ck.appendChild(segmented(['kg','lb'], state.bellSet, v => { state.bellSet = v; render(); }, v => v==='kg' ? 'kg (8, 12, 16…)' : 'lb (15, 25, 35…)'));
+  ck.appendChild(segmented(['kg','lb'], state.bellSet, v => { state.bellSet = s.bellSet = v; saveStore(); render(); }, v => v==='kg' ? 'kg (8, 12, 16…)' : 'lb (15, 25, 35…)'));
   ck.appendChild(h('div',{className:'field-label'},'Tap each one you own'));
   const grid = h('div',{className:'bell-grid'});
   const shown = new Set();
@@ -984,7 +1000,7 @@ function renderSettingsScreen(app) {
       h('div',{className:'rem-text'},
         h('div',{className:'opt-title'}, r.on ? 'Reminders on' : 'Reminders off'),
         h('div',{className:'opt-hint'}, r.on ? (anyOn ? 'Training days only. Rest days stay quiet.' : 'Both reminders are switched off below.') : 'A morning heads-up and an evening nudge on training days.')),
-      h('button',{className: r.on ? 'btn-secondary sm' : 'btn-primary sm', style: r.on ? null : {background:'var(--tint)'}, onClick: r.on ? disableReminders : enableReminders}, r.on ? 'Turn off' : 'Turn on')));
+      h('button',{className: r.on ? 'btn-secondary sm' : 'btn-primary sm', style: r.on ? null : {background:'var(--fill-blue)'}, onClick: r.on ? disableReminders : enableReminders}, r.on ? 'Turn off' : 'Turn on')));
     const remLine = (key, title, hint) => {
       const o = r[key];
       const tIn = h('input',{className:'date-in rem-time',type:'time',id:`remind-${key}`,value:o.time,disabled:!o.on});
@@ -1019,7 +1035,7 @@ function renderSettingsScreen(app) {
   const data = section('Data');
   const c4 = h('div',{className:'card'});
   if(state.resetConfirm) {
-    c4.appendChild(h('div',{className:'btn-row'},h('button',{className:'btn-primary sm',style:{background:'var(--bad)'},onClick:()=>{localStorage.removeItem(STORE_KEY);store=loadStore();applyTheme();state.resetConfirm=false;computeToday();render();}},'Erase everything'),h('button',{className:'text-btn',onClick:()=>{state.resetConfirm=false;render();}},'Cancel')));
+    c4.appendChild(h('div',{className:'btn-row'},h('button',{className:'btn-primary sm',style:{background:'var(--fill-red)'},onClick:()=>{localStorage.removeItem(STORE_KEY);store=loadStore();applyTheme();state.resetConfirm=false;computeToday();render();}},'Erase everything'),h('button',{className:'text-btn',onClick:()=>{state.resetConfirm=false;render();}},'Cancel')));
   } else c4.appendChild(h('button',{className:'text-btn danger',onClick:()=>{state.resetConfirm=true;render();}},'Reset all progress'));
   c4.appendChild(h('p',{className:'field-note'},'Everything is stored on this device only.'));
   data.appendChild(c4); body.appendChild(data);
@@ -1040,13 +1056,9 @@ function renderSession(app) {
   const lift = isLiftKind(day.kind);
   const isDone = !!sess.done;
 
-  const head = h('header',{className:'sh'});
-  head.appendChild(h('button',{className:'back',onClick:closeScreen},icon('back',22),h('span',null, state.screen.from==='plan' ? `Week ${wNum}` : 'Today')));
-  const row = h('div',{className:'sh-row'});
-  row.appendChild(h('div',{className:'sh-text'},h('h1',{className:'sh-title',style:{color:col(def.tone)}},def.name),h('div',{className:'sh-sub'},`${day.dowName}, ${day.date}${lift?` · ${setsLabel(wNum)} · rest ${block.rest}`:''}`)));
-  if(lift) row.appendChild(h('button',{className:'icon-btn','aria-label':'Start rest timer',onClick:()=>startTimer(restSeconds(wNum))},icon('timer')));
-  head.appendChild(row);
-  app.appendChild(head);
+  app.appendChild(pushedHeader(def.name, `${day.dowName}, ${day.date}${lift?` · ${setsLabel(wNum)} · rest ${block.rest}`:''}`, {
+    back: state.screen.from==='plan' ? `Week ${wNum}` : 'Today', color: ink(def.tone),
+    trailing: lift ? h('button',{className:'icon-btn glass','aria-label':'Start rest timer',onClick:()=>startTimer(restSeconds(wNum))},icon('timer',24)) : null }));
 
   const body = h('div',{className:'pad session'});
   if(lift) renderLiftSession(body, wk, day, sess, units);
@@ -1060,7 +1072,7 @@ function renderSession(app) {
   notes.appendChild(ta); notes.appendChild(h('div',{className:'notes-saved'},''));
   body.appendChild(notes);
 
-  body.appendChild(h('button',{className:`btn-primary${isDone?' quiet':''}`,style: isDone?null:{background:col(def.tone)},onClick:()=>{ if(!isDone&&navigator.vibrate)navigator.vibrate(30); setDone(day.key,!isDone); if(!isDone) closeScreen(); else render(); }}, isDone ? 'Completed · tap to undo' : (day.kind==='rest' ? 'Log a walk' : 'Complete session')));
+  body.appendChild(h('button',{className:`btn-primary${isDone?' quiet':''}`,style: isDone?null:{background:fill(def.tone)},onClick:()=>{ if(!isDone&&navigator.vibrate)navigator.vibrate(30); setDone(day.key,!isDone); if(!isDone) closeScreen(); else render(); }}, isDone ? 'Completed · tap to undo' : (day.kind==='rest' ? 'Log a walk' : 'Complete session')));
   app.appendChild(body);
 }
 
@@ -1072,11 +1084,11 @@ function renderLiftSession(body, wk, day, sess, units) {
   const prog = sessionProgress(day.kind, wNum, sess);
 
   const plan = h('div',{className:'time-plan'});
-  [{l:'Warm-up',m:est.warm,t:'gray'},{l:'Supersets',m:est.lift,t:tone},...(est.core?[{l:'Core',m:est.core,t:'lavender'}]:[])]
-    .forEach(s => plan.appendChild(h('div',{className:'time-seg',style:{flex:Math.max(s.m,6),background:tint(s.t,16),color:col(s.t)}},h('span',{className:'time-seg-l'},s.l),h('span',{className:'time-seg-m'},`${s.m}m`))));
+  [{l:'Warm-up',m:est.warm,t:'gray'},{l:'Supersets',m:est.lift,t:tone},...(est.core?[{l:'Core',m:est.core,t:'purple'}]:[])]
+    .forEach(s => plan.appendChild(h('div',{className:'time-seg',style:{flex:Math.max(s.m,6),background:tint(s.t,16),color:ink(s.t)}},h('span',{className:'time-seg-l'},s.l),h('span',{className:'time-seg-m'},`${s.m}m`))));
   body.appendChild(plan);
   const amrap = amrapFor(wNum), pairNames = [...new Set(exs.map(e=>e.pair))];
-  body.appendChild(h('p',{className:'field-note how'},`Do A1 then A2, rest ${wk.block.rest}, repeat for ${sets} rounds. Then ${pairNames.slice(1).join(', then ')}.${amrap ? ' Round 3 is your max set: same bell, as many good reps as you can — stop at the first rep that looks different.' : ''} Short on time? Stop after the A pair — it still counts.`));
+  body.appendChild(h('p',{className:'field-note how'},`Do A1 then A2, rest ${wk.block.rest}, repeat for ${sets} rounds. Then ${pairNames.slice(1).join(', then ')}.${amrap ? ' Round 3 is your max set: same bell, as many good reps as you can. Stop at the first rep that looks different.' : ''} Short on time? Stop after the A pair. It still counts.`));
 
   const top = h('div',{className:'toprow'});
   top.appendChild(h('span',{className:'toprow-prog'},`${prog.done}/${prog.total} sets`));
@@ -1125,7 +1137,7 @@ function renderLiftSession(body, wk, day, sess, units) {
     if(pairStart) body.appendChild(h('div',{className:'pair-head'},`Superset ${ex.pair}`,h('span',{className:'pair-sub'},`${sets} rounds · rest ${wk.block.rest} after each round`)));
     const card = h('div',{className:`card ex${doneCount>=sets?' all-done':''}`});
     card.appendChild(h('button',{className:'ex-head',onClick:()=>{state.exOpen[ex.id]=!open;render();}},
-      h('span',{className:'ex-num',style:{background:col(tone)}},ex.label),
+      h('span',{className:'ex-num',style:{background:fill(tone)}},ex.label),
       h('span',{className:'ex-name'},ex.name, ex.anchor ? h('span',{className:'tag sm'},'Anchor') : null, ex.newThisBlock ? h('span',{className:'tag sm tint'},'New') : null, ex.swapped ? h('span',{className:'tag sm warn'},'Swapped') : null),
       h('span',{className:'ex-target'},`${setsLabel(wNum, reps)}${ex.perSide?' /side':''}`),
       h('span',{className:`arrow${open?' open':''}`},icon('chev',16))));
@@ -1205,7 +1217,7 @@ function renderLiftSession(body, wk, day, sess, units) {
   const core = h('div',{className:`card${sess.coreDone?' checked':''}`});
   core.appendChild(h('div',{className:'card-fold static'},h('span',{className:'card-title'},`Core finisher · ${P.meta.coreMinutes} min`),h('button',{className:`set-check${sess.coreDone?' done':''}`,'aria-label':'Core done',onClick:()=>{const s=touchSession(day.key); s.coreDone=!s.coreDone; saveStore(); render();}},icon('check',18))));
   const cl = h('div',{className:'mini-list'});
-  coreFor(day.kind, wNum).forEach(c => { const fig = MOVES.figure(c.id, 'lavender', { units, small:true }); cl.appendChild(h('div',{className:'mini-row core-row'}, fig ? h('div',{className:'mv-thumb'},fig) : null, h('div',{className:'core-text'},h('div',{className:'mini-top'},h('span',{className:'mini-name'},c.name),h('span',{className:'mini-dur'},c.target)),h('div',{className:'mini-note'},c.cue)))); });
+  coreFor(day.kind, wNum).forEach(c => { const fig = MOVES.figure(c.id, 'purple', { units, small:true }); cl.appendChild(h('div',{className:'mini-row core-row'}, fig ? h('div',{className:'mv-thumb'},fig) : null, h('div',{className:'core-text'},h('div',{className:'mini-top'},h('span',{className:'mini-name'},c.name),h('span',{className:'mini-dur'},c.target)),h('div',{className:'mini-note'},c.cue)))); });
   core.appendChild(cl);
   body.appendChild(core);
   }
@@ -1270,7 +1282,7 @@ function computeToday() {
   todayDowIdx = ((daysSinceStart % 7) + 7) % 7;
 }
 async function boot() {
-  try { P = await fetch('data/program.json?v=16').then(r => r.json()); }
+  try { P = await fetch('data/program.json?v=17').then(r => r.json()); }
   catch(e) { document.getElementById('app').textContent = 'Failed to load the program. Please reload.'; return; }
   WEEKS = P.meta.weeks;
   store = loadStore(); saveStore(); applyTheme();
