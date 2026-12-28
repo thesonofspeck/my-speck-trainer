@@ -1026,10 +1026,9 @@ function renderSettingsScreen(app) {
 
   const cyc = section('Cycle');
   const c3 = h('div',{className:'card'});
-  c3.appendChild(h('div',{className:'field-label'},`Cycle ${s.cycle} start (a Monday)`));
   const dateIn = h('input',{className:'date-in',type:'date',id:'start-date',value:s.startDate});
   dateIn.addEventListener('change',()=>{ if(!dateIn.value) return; s.startDate = iso(mondayOf(parseISO(dateIn.value))); saveStore(); computeToday(); state.week = (todayWeekIdx>=0&&todayWeekIdx<WEEKS)?todayWeekIdx:0; render(); });
-  c3.appendChild(dateIn);
+  c3.appendChild(h('div',{className:'date-row'}, h('div',null, h('label',{for:'start-date'},`Cycle ${s.cycle} starts`), h('div',{className:'opt-hint'},'Mondays only')), dateIn));
   cyc.appendChild(c3); body.appendChild(cyc);
 
   const data = section('Data');
@@ -1282,7 +1281,7 @@ function computeToday() {
   todayDowIdx = ((daysSinceStart % 7) + 7) % 7;
 }
 async function boot() {
-  try { P = await fetch('data/program.json?v=17').then(r => r.json()); }
+  try { P = await fetch('data/program.json?v=18').then(r => r.json()); }
   catch(e) { document.getElementById('app').textContent = 'Failed to load the program. Please reload.'; return; }
   WEEKS = P.meta.weeks;
   store = loadStore(); saveStore(); applyTheme();

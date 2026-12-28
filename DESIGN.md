@@ -12,7 +12,7 @@ after rejecting three custom directions: Cast iron, Bell colours and Logbook. Do
   - `--fill-*` behind white text
 - **Days:** squat red, press indigo, hinge orange, pull purple, easy cardio green, intervals teal. Blue is only for links and controls.
 - **Surfaces:** grouped background with inset cards, 26px corners. No shadows or gradients on content.
-- **Glass:** only on what floats over content: tab bar, back and timer buttons, rest timer.
+- **Glass:** only on what floats over content: tab bar, top bar, back and timer buttons, rest timer. Thin enough to see colour move behind it, with a lit top edge.
 - **Buttons:** capsules, 44px or taller. One filled button per card.
 - **Navigation:** large title in the content, small centred title once it scrolls away, chevron-only back button.
 - **Motion:** iOS sheet easing, press shrinks to 95%. Everything stops under Reduce Motion.
