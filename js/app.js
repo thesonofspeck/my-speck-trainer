@@ -942,11 +942,33 @@ function renderSettingsScreen(app) {
 
   const kb = section('Your kettlebells');
   const ck = h('div',{className:'card'});
-  ck.appendChild(h('div',{className:'field-label'},`Bells you own (${s.units}), separated by commas`));
-  const bellIn = h('input',{className:'date-in',type:'text',inputmode:'decimal',id:'bells',placeholder: s.units==='kg' ? 'e.g. 8, 12, 16, 20' : 'e.g. 15, 25, 35, 45',value:s.bells.join(', ')});
-  bellIn.addEventListener('change',()=>{ s.bells = [...new Set(bellIn.value.split(/[ ,;]+/).map(Number).filter(n=>n>0))].sort((a,b)=>a-b); saveStore(); render(); });
-  ck.appendChild(bellIn);
-  ck.appendChild(h('p',{className:'field-note'}, s.bells.length ? `One of each is enough: every move uses a single bell. When it's time to move up, the app suggests your next one: ${s.bells.map(b=>`${b} ${s.units}`).join(' → ')}.` : `List each weight you own (one of each is enough; every move uses a single bell) so "move up" suggests one you actually have. Until then it adds ${unitStep()} ${s.units}.`));
+  // Tap the bells you own. Kettlebells come in standard sizes, either in kg steps or in 5 lb steps.
+  const toUnits = (v, from) => from===s.units ? v : from==='kg' ? Math.floor(v*2.2046+0.4) : Math.round(v/2.2046*2)/2;
+  const SIZES = { kg:[4,6,8,10,12,14,16,18,20,24,28,32], lb:[5,10,15,20,25,30,35,40,45,50,55,60,70] };
+  state.bellSet ||= s.units;
+  const setBells = list => { s.bells = [...new Set(list.map(Number).filter(n => n > 0))].sort((a,b)=>a-b); saveStore(); render(); };
+  const toggle = v => setBells(s.bells.includes(v) ? s.bells.filter(b => b!==v) : [...s.bells, v]);
+  ck.appendChild(h('div',{className:'field-label'},'Your bells are marked in'));
+  ck.appendChild(segmented(['kg','lb'], state.bellSet, v => { state.bellSet = v; render(); }, v => v==='kg' ? 'kg (8, 12, 16…)' : 'lb (15, 25, 35…)'));
+  ck.appendChild(h('div',{className:'field-label'},'Tap each one you own'));
+  const grid = h('div',{className:'bell-grid'});
+  const shown = new Set();
+  SIZES[state.bellSet].forEach(sz => {
+    const v = toUnits(sz, state.bellSet), on = s.bells.includes(v);
+    shown.add(v);
+    const other = state.bellSet==='kg' ? `${Math.floor(sz*2.2046+0.4)} lb` : `${Math.round(sz/2.2046*2)/2} kg`;
+    grid.appendChild(h('button',{className:`bell-chip${on?' on':''}`,'aria-pressed':String(on),onClick:()=>toggle(v)},
+      h('span',{className:'bell-main'},`${sz} ${state.bellSet}`), h('span',{className:'bell-sub'},other)));
+  });
+  ck.appendChild(grid);
+  const extra = s.bells.filter(b => !shown.has(b));
+  if(extra.length) ck.appendChild(h('div',{className:'bell-extra'}, h('span',{className:'field-note'},'Also:'),
+    ...extra.map(b => h('button',{className:'bell-chip on sm','aria-label':`Remove ${b} ${s.units}`,onClick:()=>toggle(b)}, `${b} ${s.units} ×`))));
+  const addIn = h('input',{className:'date-in bell-add-in',type:'number',inputmode:'decimal',min:'1',step:'any',id:'bell-add',placeholder:`Other weight (${s.units})`});
+  const add = () => { const v = Number(addIn.value); if(v > 0) setBells([...s.bells, v]); };
+  addIn.addEventListener('keydown', e => { if(e.key==='Enter') add(); });
+  ck.appendChild(h('div',{className:'bell-add'}, addIn, h('button',{className:'btn-secondary sm',onClick:add},'Add')));
+  ck.appendChild(h('p',{className:'field-note'}, s.bells.length ? `One of each is enough. When it’s time to move up, the app suggests your next one: ${s.bells.map(b=>`${b} ${s.units}`).join(' → ')}.` : `One of each is enough. Until you pick some, “move up” just adds ${unitStep()} ${s.units}.`));
   kb.appendChild(ck); body.appendChild(kb);
 
   const rem = section('Reminders');
@@ -1222,7 +1244,7 @@ function computeToday() {
   todayDowIdx = ((daysSinceStart % 7) + 7) % 7;
 }
 async function boot() {
-  try { P = await fetch('data/program.json?v=13').then(r => r.json()); }
+  try { P = await fetch('data/program.json?v=14').then(r => r.json()); }
   catch(e) { document.getElementById('app').textContent = 'Failed to load the program. Please reload.'; return; }
   WEEKS = P.meta.weeks;
   store = loadStore(); saveStore(); applyTheme();
