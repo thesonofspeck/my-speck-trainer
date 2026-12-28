@@ -436,6 +436,10 @@ button:disabled { opacity: .35; cursor: default; }
 .rest-timer.done .rest-timer-text { font-size: var(--body); }
 .rest-timer.done .pill-btn { background: rgba(255,255,255,.2); color: #fff; }
 
+.backup-btn { width: 100%; justify-content: center; margin-top: 12px; }
+.backup-btn + .backup-btn { margin-top: 8px; }
+.backup-row { margin-top: 14px; }
+
 /* ---------- larger and turned screens ----------
    Sized by the space available, never by device name.
    Closed Duo 382 wide, other iPhones 375 to 440: one column, everything above.

@@ -68,6 +68,76 @@ function addWalk(dateIso, delta) { const n = Math.max(0, walksOn(dateIso) + delt
 function walksInWeek(w) { let n = 0; for(let d=0; d<7; d++) n += walksOn(iso(addDays(weekStart(w), d))); return n; }
 function setSwap(key, slot, v) { const s = touchSession(key); if(!s.swaps) s.swaps = {}; if(v) s.swaps[slot] = true; else delete s.swaps[slot]; saveStore(); }
 
+/* ---------------- Backup ----------------
+   A web app cannot write to iCloud itself. The share sheet's Save to Files can, and the
+   file picker can read it back. Reminders stay out: their id belongs to one phone. */
+const BACKUP_APP = 'MySpeckTrainer';
+const finishedIn = st => Object.values(st.sessions).filter(x => x && x.done).length;
+function backupFile() {
+  const settings = Object.assign({}, store.settings); delete settings.reminders;
+  const body = JSON.stringify({ app:BACKUP_APP, version:1, savedAt:new Date().toISOString(), data:{ settings, sessions:store.sessions, weeks:store.weeks, walks:store.walks } }, null, 1);
+  return new File([body], `Speck Trainer ${iso(new Date())}.json`, { type:'application/json' });
+}
+async function backUp() {
+  const file = backupFile();
+  let how = 'shared';
+  if(navigator.canShare && navigator.canShare({ files:[file] })) {
+    try { await navigator.share({ files:[file] }); }
+    catch(e) { if(e.name === 'AbortError') return; how = 'saved'; }
+  } else how = 'saved';
+  if(how === 'saved') {
+    const url = URL.createObjectURL(file), a = h('a',{href:url,download:file.name});
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  store.backup = { at:iso(new Date()), done:finishedIn(store) }; saveRaw();
+  state.dataMsg = { ok:true, text: how === 'saved' ? 'Saved. Look in your Downloads folder.' : 'Backup made.' };
+  render();
+}
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+// Read a backup, keeping only what this app writes. Throws a sentence the owner can act on.
+function parseBackup(text) {
+  let b; try { b = JSON.parse(text); } catch { throw new Error('That file isn’t a Speck Trainer backup.'); }
+  if(!isObj(b) || b.app !== BACKUP_APP || !isObj(b.data) || !isObj(b.data.sessions)) throw new Error('That file isn’t a Speck Trainer backup.');
+  if(b.version !== 1) throw new Error('This backup is from a newer version. Close and reopen the app, then try again.');
+  const d = b.data, st = isObj(d.settings) ? d.settings : {}, out = { settings:{}, sessions:{}, weeks:{}, walks:{} };
+  const num = v => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null;
+  const day = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(parseISO(v).getTime()) ? v : null;
+  if(isObj(st.days)) out.settings.days = st.days;
+  if(Array.isArray(st.bells)) out.settings.bells = st.bells;
+  if(day(st.startDate)) out.settings.startDate = iso(mondayOf(parseISO(st.startDate)));
+  if(st.units === 'lb' || st.units === 'kg') out.settings.units = st.units;
+  if(['system','light','dark'].includes(st.theme)) out.settings.theme = st.theme;
+  if(Number.isInteger(st.cycle) && st.cycle > 0) out.settings.cycle = st.cycle;
+  if(typeof st.bellSet === 'string' || typeof st.bellSet === 'number') out.settings.bellSet = st.bellSet;
+  Object.entries(d.sessions).forEach(([k, v]) => {
+    if(!/^c\d+-w\d+-[a-z]+(-\d)?$/.test(k) || !isObj(v)) return;
+    const x = {};
+    if(typeof v.done === 'boolean') x.done = v.done;
+    if(day(v.doneAt)) x.doneAt = v.doneAt;
+    if(typeof v.note === 'string') x.note = v.note;
+    if(typeof v.choice === 'string') x.choice = v.choice;
+    if(v.coreDone) x.coreDone = true;
+    if(isObj(v.swaps)) { x.swaps = {}; Object.keys(v.swaps).forEach(n => { if(v.swaps[n] === true) x.swaps[n] = true; }); }
+    if(isObj(v.sets)) { x.sets = {}; Object.entries(v.sets).forEach(([id, a]) => { if(Array.isArray(a)) x.sets[id] = a.slice(0, 10).map(e => isObj(e) ? { w:num(e.w), r:num(e.r), done:!!e.done } : {}); }); }
+    out.sessions[k] = x;
+  });
+  if(isObj(d.weeks)) Object.entries(d.weeks).forEach(([k, v]) => { if(!isObj(v)) return; const w = {}; KINDS.forEach(n => { if(v[n] === null || v[n] === 'skip' || (Number.isInteger(v[n]) && v[n] >= 0 && v[n] <= 6)) w[n] = v[n]; }); out.weeks[k] = w; });
+  if(isObj(d.walks)) Object.entries(d.walks).forEach(([k, v]) => { if(day(k) && num(v)) out.walks[k] = Math.floor(v); });
+  const at = new Date(b.savedAt);
+  return { data:out, at: Number.isNaN(at.getTime()) ? null : at, done:finishedIn(out) };
+}
+function useStore(json) { localStorage.setItem(STORE_KEY, json); store = loadStore(); saveStore(); applyTheme(); computeToday(); state.bellSet = null; state.week = Math.min(Math.max(todayWeekIdx, 0), WEEKS-1); }
+function restoreBackup(b) {
+  const before = JSON.stringify(store), next = b.data;
+  if(store.settings.reminders) next.settings.reminders = store.settings.reminders;
+  if(b.at) next.backup = { at:iso(b.at), done:b.done };
+  state.restore = null;
+  try { useStore(JSON.stringify(next)); state.undoRestore = before; state.dataMsg = { ok:true, text:`Restored ${plural(b.done, 'session')}.` }; }
+  catch { state.dataMsg = { text:'Couldn’t save the restored data. Nothing was changed.' }; }
+  render();
+}
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
 /* ---------------- Program helpers ---------------- */
 const getBlock = w => P.blocks.find(b => b.weeks.includes(w)) || P.blocks[P.blocks.length-1];
 const blockIndex = w => Math.max(0, P.blocks.indexOf(getBlock(w)));
@@ -443,7 +513,7 @@ function drawTimer() {
 }
 
 /* ---------------- Navigation state ---------------- */
-function openScreen(sc) { state.screen = sc; state.sheet = null; state.exOpen = {}; state.focusEx = null; state.warmupOpen = null; render(); }
+function openScreen(sc) { state.screen = sc; state.restore = null; state.dataMsg = null; state.sheet = null; state.exOpen = {}; state.focusEx = null; state.warmupOpen = null; render(); }
 function closeScreen() { const back = state.screen && state.screen.back; if(!back) stopTimer(false); state.screen = back || null; render(); }
 function openSession(w, di, from) { openScreen({ type:'session', week:w, di, from: from || state.tab }); }
 function openSheet(sh) { state.sheet = sh; render(); }
@@ -1057,12 +1127,40 @@ function renderSettingsScreen(app) {
   c3.appendChild(h('div',{className:'date-row'}, h('div',null, h('label',{for:'start-date'},`Cycle ${s.cycle} starts`), h('div',{className:'opt-hint'},'Mondays only')), dateIn));
   cyc.appendChild(c3); right.appendChild(cyc);
 
+  const bk = section('Backup'), cb = h('div',{className:'card',id:'backup-card'});
+  if(state.restore) {
+    const b = state.restore, here = finishedIn(store);
+    cb.appendChild(h('div',{className:'opt-title'},'Replace what’s on this phone?'));
+    cb.appendChild(h('p',{className:'field-note'},`The backup${b.at ? ` from ${fmt(b.at)}` : ''} has ${plural(b.done, 'finished session')}. This phone has ${here}.`));
+    cb.appendChild(h('div',{className:'btn-row backup-row'},
+      h('button',{className:'btn-primary sm',style:{background:'var(--fill-blue)'},onClick:()=>restoreBackup(b)},'Replace'),
+      h('button',{className:'text-btn',onClick:()=>{ state.restore = null; render(); }},'Cancel')));
+  } else {
+    const last = store.backup, since = last ? Math.max(0, finishedIn(store) - last.done) : 0;
+    cb.appendChild(h('div',{className:'opt-title'}, last ? `Last backup ${fmt(parseISO(last.at))}` : 'Not backed up yet'));
+    cb.appendChild(h('div',{className:'opt-hint'}, last ? (since ? `${plural(since, 'session')} finished since then.` : 'Up to date with your finished sessions.') : 'Your history is only on this phone.'));
+    const pick = h('input',{type:'file',id:'restore-file',accept:'.json,application/json',hidden:true});
+    pick.addEventListener('change', async () => {
+      const f = pick.files[0]; if(!f) return;
+      state.dataMsg = null; state.undoRestore = null;
+      try { state.restore = parseBackup(await f.text()); } catch(e) { state.dataMsg = { text:e.message }; }
+      render();
+    });
+    cb.appendChild(h('button',{className:'btn-primary backup-btn',style:{background:'var(--fill-blue)'},onClick:backUp},'Back up to iCloud'));
+    cb.appendChild(h('button',{className:'btn-secondary backup-btn',onClick:()=>pick.click()},'Restore from backup'));
+    cb.appendChild(pick);
+    if(state.dataMsg) cb.appendChild(h('p',{className:`field-note${state.dataMsg.ok?'':' err'}`,role:'status'}, state.dataMsg.text));
+    if(state.undoRestore) cb.appendChild(h('button',{className:'text-btn',onClick:()=>{ const u = state.undoRestore; state.undoRestore = null; useStore(u); state.dataMsg = { ok:true, text:'Put back what was here before.' }; render(); }},'Undo restore'));
+    cb.appendChild(h('p',{className:'field-note'},'To back up, choose Save to Files, then iCloud Drive. To restore, pick the newest Speck Trainer file.'));
+  }
+  bk.appendChild(cb); right.appendChild(bk);
+
   const data = section('Data');
   const c4 = h('div',{className:'card'});
   if(state.resetConfirm) {
     c4.appendChild(h('div',{className:'btn-row'},h('button',{className:'btn-primary sm',style:{background:'var(--fill-red)'},onClick:()=>{localStorage.removeItem(STORE_KEY);store=loadStore();applyTheme();state.resetConfirm=false;computeToday();render();}},'Erase everything'),h('button',{className:'text-btn',onClick:()=>{state.resetConfirm=false;render();}},'Cancel')));
   } else c4.appendChild(h('button',{className:'text-btn danger',onClick:()=>{state.resetConfirm=true;render();}},'Reset all progress'));
-  c4.appendChild(h('p',{className:'field-note'},'Everything is stored on this device only.'));
+  c4.appendChild(h('p',{className:'field-note'},'Erases your workouts, walks and settings on this phone. Back up first if you might want them again.'));
   data.appendChild(c4); right.appendChild(data);
 }
 function segmented(opts, val, onPick, labelOf) {
@@ -1318,7 +1416,7 @@ function computeToday() {
   todayDowIdx = ((daysSinceStart % 7) + 7) % 7;
 }
 async function boot() {
-  try { P = await fetch('data/program.json?v=19').then(r => r.json()); }
+  try { P = await fetch('data/program.json?v=20').then(r => r.json()); }
   catch(e) { document.getElementById('app').textContent = 'Failed to load the program. Please reload.'; return; }
   WEEKS = P.meta.weeks;
   store = loadStore(); saveStore(); applyTheme();

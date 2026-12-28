@@ -1,6 +1,6 @@
-const CACHE = 'speck-kb-v19';
+const CACHE = 'speck-kb-v20';
 const STATE = 'speck-state'; // written by the app: this month's plan, for wording reminders
-const ASSETS = ['./', './index.html', './css/style.css?v=19', './js/config.js?v=19', './js/moves.js?v=19', './js/app.js?v=19', './data/program.json?v=19', './manifest.json', './icons/icon.svg', './icons/icon-180.png', './icons/icon-192.png'];
+const ASSETS = ['./', './index.html', './css/style.css?v=20', './js/config.js?v=20', './js/moves.js?v=20', './js/app.js?v=20', './data/program.json?v=20', './manifest.json', './icons/icon.svg', './icons/icon-180.png', './icons/icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
