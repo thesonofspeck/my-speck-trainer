@@ -39,9 +39,9 @@
   --on-tone: #FFFFFF;
   --tint: var(--ink-blue); --ok: var(--ink-green); --warn: var(--ink-orange); --bad: var(--ink-red);
   /* glass: navigation and floating controls only */
-  --glass: light-dark(rgba(255,255,255,.82), rgba(36,36,38,.84));
-  --glass-edge: light-dark(rgba(255,255,255,.9), rgba(255,255,255,.16));
-  --glass-shadow: 0 6px 24px light-dark(rgba(0,0,0,.12), rgba(0,0,0,.45));
+  --glass: light-dark(rgba(255,255,255,.66), rgba(44,44,48,.52));
+  /* light catches the top edge, a fainter return along the bottom, then the lift off the page */
+  --glass-rim: inset 0 1px 1px light-dark(#fff, rgba(255,255,255,.30)), inset 0 -1px 1px light-dark(rgba(255,255,255,.7), rgba(255,255,255,.08)), inset 0 0 0 .5px light-dark(rgba(0,0,0,.06), rgba(255,255,255,.14)), 0 8px 28px light-dark(rgba(0,0,0,.14), rgba(0,0,0,.45));
   --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
   /* corners: inner = outer minus padding, so nested corners stay concentric */
   --r-card: 26px; --r-in: 12px; --r-sheet: 34px;
@@ -76,11 +76,11 @@ button:disabled { opacity: .35; cursor: default; }
 .set-in, .stat-num, .rest-timer-text, .dp-n, .ring-text, .lift-val, .wk-chip, .bell-main, .time-seg-m, .ex-num { font-family: var(--round); font-variant-numeric: tabular-nums; }
 
 /* ---------- navigation ---------- */
-.glass { background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 0 0 .5px var(--glass-edge), var(--glass-shadow); }
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(190%); backdrop-filter: blur(18px) saturate(190%); box-shadow: var(--glass-rim); }
 .nav { position: sticky; top: 0; z-index: 100; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; padding: calc(var(--safe-top) + 6px) 16px 6px; }
 .nav.root { position: fixed; left: 0; right: 0; margin: 0 auto; max-width: 520px; min-height: calc(var(--safe-top) + 44px); pointer-events: none; }
 /* scroll edge: content softens as it passes under the bar, no hard line */
-.nav::before { content: ""; position: absolute; inset: 0 0 -20px; z-index: -1; background: linear-gradient(var(--bg) 45%, transparent); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.nav::before { content: ""; position: absolute; inset: 0 0 -20px; z-index: -1; background: linear-gradient(color-mix(in srgb, var(--bg) 78%, transparent) 30%, color-mix(in srgb, var(--bg) 30%, transparent)); -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%); -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); opacity: 0; transition: opacity .2s; pointer-events: none; }
 .nav-title { grid-column: 2; text-align: center; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .3s var(--ease); }
 .scrolled .nav::before, .scrolled .nav-title { opacity: 1; }
 .scrolled .nav-title { transform: none; }
@@ -93,7 +93,7 @@ button:disabled { opacity: .35; cursor: default; }
 .icon-btn.glass { background: var(--glass); }
 .icon-btn.back .ic { margin-left: -2px; }
 
-.tabbar { position: fixed; left: 50%; bottom: calc(max(var(--safe-bottom) - 10px, 0px) + 12px); transform: translateX(-50%); width: min(340px, calc(100% - 42px)); display: flex; padding: 4px; border-radius: 999px; z-index: 150; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 0 0 .5px var(--glass-edge), var(--glass-shadow); }
+.tabbar { position: fixed; left: 50%; bottom: calc(max(var(--safe-bottom) - 10px, 0px) + 12px); transform: translateX(-50%); width: min(340px, calc(100% - 42px)); display: flex; padding: 4px; border-radius: 999px; z-index: 150; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(190%); backdrop-filter: blur(18px) saturate(190%); box-shadow: var(--glass-rim); }
 .tab { flex: 1; min-height: 54px; border-radius: 999px; color: var(--label); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; transition: background .2s, transform .25s var(--ease); }
 .tab-label { font-size: 11px; font-weight: 600; }
 .tab.active { color: var(--tint); background: var(--fill-3); }
@@ -243,6 +243,12 @@ button:disabled { opacity: .35; cursor: default; }
 .segmented-btn { flex: 1; min-height: 38px; border-radius: 999px; font-size: var(--sub); font-weight: 500; color: var(--label); }
 .segmented-btn.on { background: light-dark(#FFFFFF, #636366); font-weight: 600; box-shadow: 0 1px 5px rgba(0,0,0,.12); }
 .date-in { width: 100%; min-height: 44px; padding: 0 14px; border: none; border-radius: var(--r-in); background: var(--fill-3); color: var(--label); font-size: max(16px, var(--body)); }
+/* iOS sizes its own date and time controls; take that over so they stay inside the card */
+.date-in[type="date"], .date-in[type="time"] { -webkit-appearance: none; appearance: none; display: inline-flex; align-items: center; justify-content: center; min-width: 0; max-width: 100%; }
+.date-in::-webkit-date-and-time-value { margin: 0; text-align: center; }
+.date-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.date-row > div { min-width: 0; }
+.date-row .date-in { width: auto; flex-shrink: 0; border-radius: 999px; font-variant-numeric: tabular-nums; }
 .date-in::placeholder { color: var(--label-2); }
 
 /* ---------- plan ---------- */
@@ -418,7 +424,7 @@ button:disabled { opacity: .35; cursor: default; }
 #bells-section { scroll-margin-top: calc(var(--safe-top) + 64px); }
 
 /* ---------- rest timer ---------- */
-.rest-timer { position: fixed; left: 50%; bottom: calc(max(var(--safe-bottom) - 10px, 0px) + 12px); transform: translateX(-50%); width: min(488px, calc(100% - 32px)); border-radius: 999px; padding: 8px 8px 8px 22px; display: none; align-items: center; gap: 8px; z-index: 250; overflow: hidden; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 0 0 .5px var(--glass-edge), var(--glass-shadow); }
+.rest-timer { position: fixed; left: 50%; bottom: calc(max(var(--safe-bottom) - 10px, 0px) + 12px); transform: translateX(-50%); width: min(488px, calc(100% - 32px)); border-radius: 999px; padding: 8px 8px 8px 22px; display: none; align-items: center; gap: 8px; z-index: 250; overflow: hidden; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(190%); backdrop-filter: blur(18px) saturate(190%); box-shadow: var(--glass-rim); }
 .rest-timer.show, .rest-timer.done { display: flex; }
 /* the capsule itself drains as you rest */
 .rest-timer-bar { position: absolute; inset: 0; z-index: -1; }
