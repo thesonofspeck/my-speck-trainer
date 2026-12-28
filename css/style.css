@@ -43,6 +43,7 @@
   /* light catches the top edge, a fainter return along the bottom, then the lift off the page */
   --glass-rim: inset 0 1px 1px light-dark(#fff, rgba(255,255,255,.30)), inset 0 -1px 1px light-dark(rgba(255,255,255,.7), rgba(255,255,255,.08)), inset 0 0 0 .5px light-dark(rgba(0,0,0,.06), rgba(255,255,255,.14)), 0 8px 28px light-dark(rgba(0,0,0,.14), rgba(0,0,0,.45));
   --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
   /* corners: inner = outer minus padding, so nested corners stay concentric */
   --r-card: 26px; --r-in: 12px; --r-sheet: 34px;
   /* iOS text styles at the default size; 1rem = Body 17 */
@@ -61,7 +62,7 @@ html { font-size: 17px; scroll-padding-bottom: 24px; overflow-x: clip; backgroun
 /* follows the text size set in iPhone Settings */
 @supports (font: -apple-system-body) { @media (hover: none) { html { font: -apple-system-body; } } }
 html.timer-on { scroll-padding-bottom: 120px; }
-body { font-family: var(--font); font-size: var(--body); line-height: 1.3; background: var(--bg); color: var(--label); min-height: 100dvh; max-width: 520px; margin: 0 auto; -webkit-font-smoothing: antialiased; overscroll-behavior-y: none; padding-bottom: calc(var(--safe-bottom) + 24px); overflow-x: clip; width: 100%; }
+body { font-family: var(--font); font-size: var(--body); line-height: 1.3; background: var(--bg); color: var(--label); min-height: 100dvh; max-width: 1000px; margin: 0 auto; padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); -webkit-font-smoothing: antialiased; overscroll-behavior-y: none; padding-bottom: calc(var(--safe-bottom) + 24px); overflow-x: clip; width: 100%; }
 body.has-tabbar { padding-bottom: calc(var(--safe-bottom) + 104px); }
 html.timer-on body { padding-bottom: calc(var(--safe-bottom) + 124px); }
 body.sheet-open { overflow: hidden; }
@@ -78,7 +79,7 @@ button:disabled { opacity: .35; cursor: default; }
 /* ---------- navigation ---------- */
 .glass { background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(190%); backdrop-filter: blur(18px) saturate(190%); box-shadow: var(--glass-rim); }
 .nav { position: sticky; top: 0; z-index: 100; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; padding: calc(var(--safe-top) + 6px) 16px 6px; }
-.nav.root { position: fixed; left: 0; right: 0; margin: 0 auto; max-width: 520px; min-height: calc(var(--safe-top) + 44px); pointer-events: none; }
+.nav.root { position: fixed; left: 0; right: 0; margin: 0 auto; min-height: calc(var(--safe-top) + 44px); pointer-events: none; }
 /* scroll edge: content softens as it passes under the bar, no hard line */
 .nav::before { content: ""; position: absolute; inset: 0 0 -20px; z-index: -1; background: linear-gradient(color-mix(in srgb, var(--bg) 78%, transparent) 30%, color-mix(in srgb, var(--bg) 30%, transparent)); -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%); -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); opacity: 0; transition: opacity .2s; pointer-events: none; }
 .nav-title { grid-column: 2; text-align: center; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .3s var(--ease); }
@@ -434,6 +435,87 @@ button:disabled { opacity: .35; cursor: default; }
 .rest-timer.done { background: var(--fill-green); color: #fff; }
 .rest-timer.done .rest-timer-text { font-size: var(--body); }
 .rest-timer.done .pill-btn { background: rgba(255,255,255,.2); color: #fff; }
+
+/* ---------- larger and turned screens ----------
+   Sized by the space available, never by device name.
+   Closed Duo 382 wide, other iPhones 375 to 440: one column, everything above.
+   580 up:  a Duo opened upright, or closed on its side. One column, roomier cards.
+   800 up:  a Duo opened sideways, a phone on its side, an iPad. Two pages. */
+.page { min-width: 0; }
+/* on its side the camera can take one edge, so floating pieces centre on what is left */
+@media (max-width: 799px) {
+  .nav.root { padding-left: calc(var(--safe-l) + 16px); padding-right: calc(var(--safe-r) + 16px); }
+  .tabbar, .rest-timer { left: calc(50% + (var(--safe-l) - var(--safe-r)) / 2); }
+  .tabbar { width: min(340px, calc(100% - 42px - var(--safe-l) - var(--safe-r))); }
+  .rest-timer { width: min(488px, calc(100% - 16px - var(--safe-l) - var(--safe-r))); }
+  .sheet { left: calc(var(--safe-l) + 8px); right: calc(var(--safe-r) + 8px); }
+}
+@media (min-width: 580px) {
+  .lt { padding-left: 24px; padding-right: 24px; }
+  .hero-fig { width: 160px; }
+  .hero.has-fig > .eyebrow, .hero.has-fig > .hero-title, .hero.has-fig > .hero-sub, .hero.has-fig > .chips { margin-right: 160px; }
+  .bell-grid { grid-template-columns: repeat(6, 1fr); }
+}
+@media (min-width: 580px) and (max-width: 799px) {
+  /* the move on the left, its sets on the right */
+  .card.ex.open { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 20px; align-items: start; }
+  .card.ex.open > .ex-head, .card.ex.open > .ex-line { grid-column: 1 / -1; }
+  .card.ex.open > .sets { margin-top: 12px; position: sticky; top: calc(var(--safe-top) + 72px); }
+  .mini-list:has(.mv-thumb) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+  .mini-list:has(.mv-thumb) > .mini-row:nth-child(2) { border-top: none; }
+}
+/* closed Duo on its side: the sets need the room more than the figure does */
+@media (min-width: 580px) and (max-width: 720px) and (max-height: 480px) {
+  .card.ex.open { grid-template-columns: 136px minmax(0, 1fr); column-gap: 14px; }
+  .card.ex.open .set { grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr) 48px; gap: 6px; }
+  .card.ex.open .set.bw { grid-template-columns: 28px minmax(0, 1fr) 48px; }
+  .card.ex.open .set-in { font-size: max(16px, var(--body)); padding: 0 34px 0 4px; }
+  .card.ex.open .set-unit { right: 7px; font-size: 12px; }
+}
+@media (min-width: 800px) {
+  body { padding-left: 0; padding-right: 0; }
+  .pages { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .page:first-child, .nav { padding-left: var(--safe-l); }
+  .page:last-child, .nav { padding-right: var(--safe-r); }
+  .nav { padding-left: calc(var(--safe-l) + 16px); padding-right: calc(var(--safe-r) + 16px); }
+  .nav-title { text-align: left; }
+  .nav.root .nav-title { grid-column: 1 / -1; padding-left: 8px; }
+  .page:last-child > .sec:first-child { margin-top: calc(var(--safe-top) + 24px); }
+  .lt.pushed + .pages > .page > .sec:first-child { margin-top: 8px; }
+  .hero-fig { width: 130px; }
+  .hero.has-fig > .eyebrow, .hero.has-fig > .hero-title, .hero.has-fig > .hero-sub { margin-right: 124px; }
+  .hero.has-fig > .chips { margin-right: 0; }
+  .bell-grid { grid-template-columns: repeat(4, 1fr); }
+  /* floating controls belong to one page; nothing sits on the crease */
+  .lt.pushed { padding-left: calc(var(--safe-l) + 24px); padding-right: calc(var(--safe-r) + 24px); }
+  .tabbar, .rest-timer { left: calc(25% + var(--safe-l) / 2); }
+  .tabbar { width: min(360px, calc(50% - 32px - var(--safe-l))); }
+  .tab { flex-direction: row; gap: 7px; min-height: 46px; }
+  .tab .ic { width: 20px; height: 20px; }
+  .tab-label { font-size: var(--foot); }
+  .rest-timer { width: calc(50% - 32px - var(--safe-l)); }
+  body.has-tabbar { padding-bottom: calc(var(--safe-bottom) + 84px); }
+  .sheet { left: calc(50% + 8px); right: calc(var(--safe-r) + 8px); max-width: 484px; margin: 0; max-height: calc(100dvh - var(--safe-top) - 16px); }
+  /* the follow-along page holds still while the sets scroll */
+  .now { position: sticky; top: calc(var(--safe-top) + 56px); max-height: calc(100dvh - var(--safe-top) - 56px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: calc(var(--safe-bottom) + 20px); }
+  html.timer-on .now { padding-bottom: calc(var(--safe-bottom) + 88px); }
+  .now-card { margin: 4px 16px 0; }
+  .now-name { font-size: var(--t2); font-weight: 700; line-height: 1.2; }
+  .now .mv { height: clamp(120px, calc(100dvh - 400px), 300px); max-width: 100%; }
+  .card.ex.focus { box-shadow: 0 0 0 2px var(--focus); }
+  .card.ex { scroll-margin-top: calc(var(--safe-top) + 64px); }
+  .follow .ex-head > .arrow { display: none; }
+  .session.split { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-items: start; align-content: start; }
+  .session.split > * { grid-column: 2; }
+  .session.split > :first-child { grid-column: 1; grid-row: 1 / span 4; }
+}
+/* little height: a phone or closed Duo on its side */
+@media (max-height: 480px) {
+  .lt { padding-top: calc(var(--safe-top) + 8px); }
+  .now .mv { height: 130px; }
+  .tab { flex-direction: row; gap: 7px; min-height: 44px; }
+}
+.card.ex { scroll-margin-top: calc(var(--safe-top) + 64px); }
 
 /* ---------- motion and access ---------- */
 @keyframes rise { from { transform: translateY(100%); } to { transform: none; } }
