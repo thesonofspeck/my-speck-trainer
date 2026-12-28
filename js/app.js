@@ -439,7 +439,7 @@ function drawTimer() {
 
 /* ---------------- Navigation state ---------------- */
 function openScreen(sc) { state.screen = sc; state.sheet = null; state.exOpen = {}; state.warmupOpen = null; render(); }
-function closeScreen() { stopTimer(false); state.screen = null; render(); }
+function closeScreen() { const back = state.screen && state.screen.back; if(!back) stopTimer(false); state.screen = back || null; render(); }
 function openSession(w, di, from) { openScreen({ type:'session', week:w, di, from: from || state.tab }); }
 function openSheet(sh) { state.sheet = sh; render(); }
 function closeSheet() { state.sheet = null; render(); }
@@ -941,6 +941,7 @@ function renderSettingsScreen(app) {
   sched.appendChild(c1); body.appendChild(sched);
 
   const kb = section('Your kettlebells');
+  if(state.screen && state.screen.focus==='bells') { kb.id = 'bells-section'; setTimeout(() => { const el = document.getElementById('bells-section'); if(el) el.scrollIntoView({ block:'start' }); }, 80); state.screen.focus = null; }
   const ck = h('div',{className:'card'});
   // Tap the bells you own. Kettlebells come in standard sizes, either in kg steps or in 5 lb steps.
   const toUnits = (v, from) => from===s.units ? v : from==='kg' ? Math.floor(v*2.2046+0.4) : Math.round(v/2.2046*2)/2;
@@ -1084,6 +1085,11 @@ function renderLiftSession(body, wk, day, sess, units) {
     saveStore(); if(navigator.vibrate) navigator.vibrate(20); render();
   }},'Log all as planned'));
   body.appendChild(top);
+
+  // Without bells in Settings the weight is a typed number; point to the quicker dropdown.
+  if(!store.settings.bells.length && exs.some(e => e.equip!=='BW')) body.appendChild(h('div',{className:'card bell-tip'},
+    h('div',{className:'bell-tip-text'}, h('div',{className:'opt-title'},'Pick your kettlebells'), h('div',{className:'opt-hint'},'Tap the bells you own once, and each set’s weight becomes a quick dropdown of just those.')),
+    h('button',{className:'btn-secondary sm',onClick:()=>{ state.bellSet = null; openScreen({type:'settings', focus:'bells', back: state.screen}); }},'Pick bells')));
 
   // Warm-up
   if(state.warmupOpen===null) state.warmupOpen = liftSessionsDone() < 2;
@@ -1264,7 +1270,7 @@ function computeToday() {
   todayDowIdx = ((daysSinceStart % 7) + 7) % 7;
 }
 async function boot() {
-  try { P = await fetch('data/program.json?v=15').then(r => r.json()); }
+  try { P = await fetch('data/program.json?v=16').then(r => r.json()); }
   catch(e) { document.getElementById('app').textContent = 'Failed to load the program. Please reload.'; return; }
   WEEKS = P.meta.weeks;
   store = loadStore(); saveStore(); applyTheme();
