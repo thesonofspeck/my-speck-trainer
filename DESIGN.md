@@ -12,6 +12,8 @@ after rejecting three custom directions: Cast iron, Bell colours and Logbook. Do
   - `--fill-*` behind white text
 - **Days:** squat red, press indigo, hinge orange, pull purple, easy cardio green, intervals teal. Blue is only for links and controls.
 - **Surfaces:** grouped background with inset cards, 26px corners. No shadows or gradients on content.
+- **Sizes:** laid out by the space available, never by device name. Under 580px wide: one column. From 580px (iPhone Duo opened upright, or closed on its side): one column, with the move beside its sets. From 800px (Duo opened sideways, phone on its side, iPad): two equal pages, so the gap sits on the crease. Nothing you tap or read crosses the middle. In a workout the left page follows the current set while the right page scrolls.
+- **Folding:** changing size keeps your place, typed numbers and notes. Safari 27.1 has fold detection behind a developer flag, so the layout does not depend on it.
 - **Glass:** only on what floats over content: tab bar, top bar, back and timer buttons, rest timer. Thin enough to see colour move behind it, with a lit top edge.
 - **Buttons:** capsules, 44px or taller. One filled button per card.
 - **Navigation:** large title in the content, small centred title once it scrolls away, chevron-only back button.
